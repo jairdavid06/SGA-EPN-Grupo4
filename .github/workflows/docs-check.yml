@@ -1,0 +1,29 @@
+name: Verificación Documental Quarto (ISO 12207)
+
+on:
+  pull_request:
+    branches: [ develop, main ]
+    paths:
+      - 'docs/**'
+      - '.github/workflows/docs-check.yml'
+  workflow_dispatch:
+
+jobs:
+  verificar-quarto:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar Quarto CLI y TinyTeX
+        uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          tinytex: true
+
+      - name: Validar renderizado de documentos (.qmd)
+        shell: bash
+        run: |
+          while IFS= read -r -d '' file; do
+            echo "Verificando sintaxis de: $file"
+            quarto render "$file" --to pdf
+          done < <(find docs -name "*.qmd" -print0)
