@@ -11,7 +11,6 @@ Estructura inicial del frontend para el proyecto SGA-EPN.
 - `index.html`: página base inicial.
 - `styles/main.css`: estilos y variables base.
 - `scripts/main.js`: script base.
-- `assets/`: recursos visuales.
 
 ## Cómo Ejecutar en Local
 1. Abre la carpeta del proyecto en **Visual Studio Code**.
