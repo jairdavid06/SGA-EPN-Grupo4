@@ -1,0 +1,191 @@
+---
+title: "SGA-EPN: Matriz de Gestión de Riesgos del Proyecto"
+subtitle: "Hito Semana 11: Avance del Proyecto — Ingeniería de Software I (ICCD512 - GR1CC)"
+author:
+  - "Lezcano Jair (Líder de Proyecto y QA)"
+  - "Saa Jhosua (Analista de Requerimientos y Documentación)"
+  - "Guevara Justin (Arquitecto y Desarrollador Backend)"
+  - "Reyes Sebastián (Diseñador UI/UX y Desarrollador Frontend)"
+institute: "Escuela Politécnica Nacional — Facultad de Ingeniería de Sistemas"
+date: "2026-12-13"
+lang: es
+format:
+  pdf:
+    documentclass: article
+    papersize: a4
+    geometry:
+      - top=1.5cm
+      - bottom=1.5cm
+      - left=1.5cm
+      - right=1.5cm
+    fontsize: 10pt
+    linestretch: 1.12
+    toc: true
+    toc-title: "Contenido"
+    number-sections: true
+    include-in-header:
+      text: |
+        \usepackage{enumitem}
+        \setlist{nosep, leftmargin=1.5em}
+        \usepackage{booktabs}
+        \usepackage{longtable}
+---
+
+# Control de Gestión de Riesgos (ISO/IEC/IEEE 12207:2008)
+
+En cumplimiento del **Proceso de Gestión de Riesgos (Cláusula 6.3.4)** del estándar internacional **ISO/IEC/IEEE 12207:2008**, el presente documento establece el perfil de riesgos, la evaluación cuantitativa/cualitativa y las estrategias de mitigación y contingencia para el sistema **SGA-EPN: Sistema de Gestión de Ayudantías de Cátedra y Pares** (Grupo 4).
+
+| Atributo de Control | Especificación |
+| :--- | :--- |
+| **Proceso Estándar** | Proceso de Gestión de Riesgos — ISO/IEC/IEEE 12207:2008 (Cláusula 6.3.4) |
+| **Repositorio Oficial** | [https://github.com/jairdavid06/SGA-EPN-Grupo4](https://github.com/jairdavid06/SGA-EPN-Grupo4) |
+| **Tablero Kanban** | [https://github.com/users/JhosuaS/projects/1/views/1](https://github.com/users/JhosuaS/projects/1/views/1) |
+| **Stack Tecnológico** | Frontend: `HTML5`, `CSS3`, `JavaScript` \| Backend: `Node.js`, `Express 5`, `PostgreSQL 18` |
+| **Horizonte de Control** | Semanas 11 a 16 (revisión continua en hitos 12, 14 y 15) |
+
+: Ficha de control y trazabilidad del Proceso de Gestión de Riesgos {#tbl-control}
+
+# Metodología de Evaluación
+
+Para determinar la prioridad de atención de cada riesgo identificado, se calcula su **Severidad ($S$)** mediante el producto de la **Probabilidad de Ocurrencia ($P$)** y el **Impacto sobre el Proyecto ($I$)**:
+
+$$S = P \times I$$
+
+## Escala de Probabilidad ($P$) Basada en Quintiles
+
+La probabilidad se clasifica en cinco niveles equivalentes a **quintiles** de ocurrencia dentro de la ventana de 8 semanas del proyecto:
+
+| Nivel ($P$) | Categoría | Rango Porcentual (Quintil) | Criterio de Ocurrencia |
+| :---: | :--- | :---: | :--- |
+| **1** | Muy Baja | $0\% - 20\%$ | Evento improbable; solo ocurriría bajo condiciones excepcionales. |
+| **2** | Baja | $21\% - 40\%$ | Evento poco frecuente; existen antecedentes menores en proyectos similares. |
+| **3** | Media | $41\% - 60\%$ | Evento moderadamente probable durante la ejecución del MVP. |
+| **4** | Alta | $61\% - 80\%$ | Evento muy probable si no se aplican controles preventivos tempranos. |
+| **5** | Muy Alta | $81\% - 100\%$ | Evento casi seguro de ocurrir sin intervención inmediata. |
+
+: Escala de probabilidad basada en quintiles {#tbl-probabilidad}
+
+## Escala de Impacto ($I$) y Niveles de Severidad ($S$)
+
+| Nivel ($I$) | Impacto | Descripción sobre Alcance, Cronograma y Calidad |
+| :---: | :--- | :--- |
+| **1** | Insignificante | Retraso menor a 1 día; sin afectación al MVP ni a los hitos. |
+| **2** | Menor | Retraso de 1–2 días; requiere ajuste menor sin comprometer entregables. |
+| **3** | Moderado | Retraso de 3–5 días o degradación parcial de una funcionalidad secundaria. |
+| **4** | Mayor | Incumplimiento parcial de un hito o fallo en un pilar técnico del MVP. |
+| **5** | Catastrófico | Bloqueo total del MVP, corrupción de BD o imposibilidad de defensa en Semana 16. |
+
+: Escala de impacto sobre el proyecto {#tbl-impacto}
+
+- **Bajo ($1 - 4$):** Monitoreo rutinario en reuniones semanales.
+- **Medio ($5 - 9$):** Aplicar medidas preventivas planificadas y registrar seguimiento en Kanban.
+- **Alto ($10 - 15$):** Acción prioritaria asignada a un responsable con revisión en cada Pull Request.
+- **Crítico ($16 - 25$):** Intervención inmediata del Líder de Proyecto y reasignación de apoyo transversal.
+
+# Matriz de Gestión de Riesgos 
+
+A continuación se detallan los **8 riesgos reales** identificados en cuatro categorías: **Técnicos**, **de Alcance**, **de Disponibilidad y Comunicación**, y **de Lógica de Negocio (Cruces Horarios y Cupos)**.
+
+| ID | Categoría | Riesgo y Causa Raíz | $P$ | $I$ | $S$ | Nivel |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| **RSK-TEC-01** | Técnico | **Curva de aprendizaje en APIs REST con Node.js / Express 5:** Brecha inicial en desarrollo de APIs (`1/5` en autoevaluación Backend) y cambios de manejo de errores asíncronos propios de Express 5. | 4 | 4 | **16** | **Crítico** |
+| **RSK-TEC-02** | Técnico | **Fallos de integración Frontend–Backend y entorno PostgreSQL 18:** Inconsistencias en contratos JSON (`fetch` en JS vanilla ↔ Express 5), errores de CORS o diferencias de configuración local/despliegue en PostgreSQL 18. | 3 | 4 | **12** | **Alto** |
+| **RSK-ALC-01** | Alcance | **Expansión no controlada del alcance (*Scope Creep*):** Intento de incorporar funcionalidades excluidas en Semana 9 (integración SAE/SSO EPN, notificaciones WhatsApp/SMS o nómina de ayudantes). | 3 | 4 | **12** | **Alto** |
+| **RSK-ALC-02** | Alcance | **Subestimación de esfuerzo en UI/UX y V&V:** Retrasos en la elaboración de mockups navegables (Semana 14) o en la ejecución de la matriz de pruebas V&V (Semana 16) dentro de las 8 semanas. | 3 | 3 | **9** | **Medio** |
+| **RSK-DIS-01** | Disponibilidad y Comunicación | **Comunicación asíncrona y canales informales:** Aunque todos los integrantes dedican `5 h/sem`, la diferencia de franjas (tardes vs. noches) y el uso de mensajería privada (WhatsApp) pueden generar pérdida de trazabilidad de decisiones técnicas. | 4 | 3 | **12** | **Alto** |
+| **RSK-DIS-02** | Disponibilidad y Equipo | **Desequilibrio en el historial de *commits* en Git:** Concentración de código en 1 o 2 miembros, penalizando el 20% de *Trabajo en Equipo y Defensa Oral* en la Rúbrica Fase 2. | 3 | 5 | **15** | **Alto** |
+| **RSK-NEG-01** | Lógica de Negocio | **Condiciones de carrera (*race conditions*) en control de cupos:** Dos o más estudiantes inscribiéndose simultáneamente al último cupo disponible en PostgreSQL 18, superando el aforo máximo permitido. | 3 | 5 | **15** | **Alto** |
+| **RSK-NEG-02** | Lógica de Negocio | **Validación incompleta de cruces horarios y duplicidad:** Solapamiento parcial de intervalos `[inicio, fin)` entre sesiones o inscripciones repetidas por un mismo estudiante en una asignatura. | 4 | 4 | **16** | **Crítico** |
+
+: Matriz de valoración de riesgos del proyecto SGA-EPN {#tbl-matriz tbl-colwidths="[12,13,49,5,5,5,11]"}
+
+## Planes de Mitigación, Contingencia y Disparadores
+
+### Riesgos Técnicos (`RSK-TEC-01`, `RSK-TEC-02`)
+
+- **RSK-TEC-01 (Express 5 / APIs REST):**
+  - *Mitigación (Preventiva):* Esquema de co-programación donde **Jhosua Saa** (`5/5` en Arquitectura Backend) estructura la plantilla base de rutas/controladores en Express 5 junto con **Justin Guevara**, validando cada endpoint con Postman desde la Semana 13.
+  - *Contingencia (Reactiva):* Si un endpoint bloquea la integración en Semana 15, Jhosua Saa asume el par-programming inmediato de la ruta crítica mientras Jair Lezcano ejecuta pruebas unitarias de respaldo.
+  - *Disparador (Trigger):* Retraso mayor a 48 horas en la entrega de un endpoint planificado en el tablero Kanban.
+  - *Responsable:* **Justin Guevara** (Titular) / **Jhosua Saa** (Apoyo transversal).
+
+- **RSK-TEC-02 (Integración JS Vanilla ↔ Express 5 ↔ PostgreSQL 18):**
+  - *Mitigación (Preventiva):* Congelar los contratos JSON (request/response) en la Semana 12–14, habilitar CORS controlado en Express 5 y mantener scripts SQL (`schema.sql` / `seed.sql`) versionados en Git para PostgreSQL 18.
+  - *Contingencia (Reactiva):* Si fallan las pruebas de integración en Semana 15, congelar nuevas vistas y dedicar una sesión conjunta de depuración Frontend–Backend sobre entorno local unificado.
+  - *Disparador (Trigger):* Errores `4xx/5xx` recurrentes o fallos de conexión a BD al integrar el primer módulo CRUD.
+  - *Responsable:* **Justin Guevara** y **Sebastián Reyes**.
+
+### Riesgos de Alcance (`RSK-ALC-01`, `RSK-ALC-02`)
+
+- **RSK-ALC-01 (*Scope Creep*):**
+  - *Mitigación (Preventiva):* Validar cada nuevo *Issue* o *Pull Request* contra la lista de exclusiones (*Qué NO hace*) definida en Semana 9 antes de moverlo a *En progreso* en GitHub Projects.
+  - *Contingencia (Reactiva):* Si se detecta código fuera del alcance del MVP en un PR, rechazar el *merge* a `develop` y mover la idea a un backlog futuro (*Post-MVP*).
+  - *Disparador (Trigger):* Creación de tareas en Kanban no vinculadas a los 4 pilares técnicos del MVP.
+  - *Responsable:* **Jair Lezcano** (Líder de Proyecto).
+
+- **RSK-ALC-02 (Esfuerzo en UI/UX y V&V):**
+  - *Mitigación (Preventiva):* Utilizar componentes CSS3 reutilizables desde los mockups de Semana 14 y redactar la matriz de casos de prueba en paralelo al SRS (Semana 12).
+  - *Contingencia (Reactiva):* Priorizar las vistas críticas del flujo principal (login, catálogo, inscripción con validaciones, reporte) simplificando estilos secundarios.
+  - *Disparador (Trigger):* Avance inferior al 70% de los mockups al cierre de la Semana 13.
+  - *Responsable:* **Sebastián Reyes** (UI/UX) y **Jair Lezcano** (QA).
+
+### Riesgos de Disponibilidad y Comunicación (`RSK-DIS-01`, `RSK-DIS-02`)
+
+- **RSK-DIS-01 (Comunicación asíncrona y canales no oficiales):**
+  - *Mitigación (Preventiva):* Toda decisión técnica, cambio de esquema o bloqueo debe quedar registrada obligatoriamente en **GitHub Issues** o comentarios de **Pull Requests**; WhatsApp se restringe únicamente a coordinación rápida de horarios de reunión.
+  - *Contingencia (Reactiva):* Si se detectan acuerdos tomados por WhatsApp sin respaldo, el Líder de Proyecto exige su registro inmediato en el *Issue* correspondiente antes de aprobar el PR.
+  - *Disparador (Trigger):* Cambios de código en un PR que no correspondan a ningún *Issue* o criterio documentado en GitHub Projects.
+  - *Responsable:* **Jair Lezcano** y **Jhosua Saa**.
+
+- **RSK-DIS-02 (Equidad en historial de *commits* en Git):**
+  - *Mitigación (Preventiva):* Uso obligatorio de ramas `feature/<modulo>-<rol>` por cada integrante y revisión de *commits* semanales en GitHub Insights.
+  - *Contingencia (Reactiva):* Redistribuir tareas atómicas (documentación, pruebas, scripts SQL, vistas CSS) a cualquier integrante con baja participación antes del cierre de la Semana 14.
+  - *Disparador (Trigger):* Diferencia superior al 30% en aportes efectivos entre integrantes al revisar la rama `develop` en Semana 12 y Semana 14.
+  - *Responsable:* **Jair Lezcano** (Administrador del Repositorio).
+
+### Riesgos de Lógica de Negocio (`RSK-NEG-01`, `RSK-NEG-02`)
+
+- **RSK-NEG-01 (Condiciones de carrera en cupos/aforo):**
+  - *Mitigación (Preventiva):* Implementar el registro de inscripción dentro de transacciones explícitas en **PostgreSQL 18** utilizando bloqueo pesimista (`SELECT ... FOR UPDATE` sobre la sesión) y restricción `CHECK (cupos_ocupados <= cupo_maximo)` a nivel de base de datos.
+  - *Contingencia (Reactiva):* Si durante las pruebas de concurrencia se detecta sobrecupo, reforzar el nivel de aislamiento de la transacción (`SERIALIZABLE`) y devolver código HTTP `409 Conflict` controlado hacia el frontend.
+  - *Disparador (Trigger):* Prueba de peticiones simultáneas que supere el aforo definido para una sesión.
+  - *Responsable:* **Justin Guevara** (Backend/BD).
+
+- **RSK-NEG-02 (Cruces horarios e inscripciones duplicadas):**
+  - *Mitigación (Preventiva):* Validar en Express 5 el solapamiento estricto de intervalos (`inicio_A < fin_B AND inicio_B < fin_A`) antes de insertar, complementado con un índice `UNIQUE` parcial en PostgreSQL 18 para impedir doble inscripción activa del mismo estudiante en una misma sesión.
+  - *Contingencia (Reactiva):* Ejecutar una batería de pruebas de casos borde (horarios contiguos, solapamiento de 1 minuto, cancelación y reinscripción) en Semana 15 antes del despliegue final.
+  - *Disparador (Trigger):* Falla en cualquiera de los casos de prueba de validación horaria o duplicidad en Postman/Jest.
+  - *Responsable:* **Justin Guevara** (Implementación) y **Jair Lezcano** (Validación V&V).
+
+# Plan de Monitoreo y Control
+
+El seguimiento de los riesgos se ejecutará de forma continua bajo el **Proceso de Evaluación y Control del Proyecto** (ISO/IEC/IEEE 12207:2008):
+
+1. **Tablero Kanban Automatizado:** Cada riesgo con nivel **Alto** o **Crítico** tendrá una tarea de mitigación vinculada en [GitHub Projects](https://github.com/users/JhosuaS/projects/1/views/1).
+2. **Puntos de Control (Checkpoints):** Re-evaluación formal de probabilidad ($P$) e impacto ($I$) al cierre de la **Semana 12** (SRS y BD), **Semana 14** (Prototipo UI y Arquitectura) y **Semana 15** (MVP funcional).
+
+# Uso Declarado de Inteligencia Artificial
+
+## Herramienta Utilizada
+
+Gemini 4 Hydrogen Medium Effort
+
+## Propósito del uso
+
+Organización de ideas durante el desarrollo de la matriz de riesgos. Declaración de estrucutra y riesgos sugeridos por el líder del proyecto para establecer una matriz de evaluación y gestión con índices de severidad.
+
+## Prompts o instrucciones
+
+[Plan de implementación de la matriz](https://docs.google.com/document/d/1LJGxFsTr_TglE0WBd2Vh8CX9vtAOvMNm/edit?usp=sharing&ouid=109815868017276850108&rtpof=true&sd=true)
+
+## Uso del contenido generado
+
+El contenido fue incluido como parte de la matriz de gestión de riesgos.
+
+## Revisión y edición
+
+El contenido fue revisado y aprobado antes de su inclusión basado en los alcances y objetivos establecidos por el hito de la semana. La revisión se realizó basada en los contenidos del acta de constitución del proyecto y los acuerdos realizados por el grupo de desarrollo.
+
+## Limitaciones y consideraciones éticas
+
+El contexto otorgado a la herramienta le permite identificar debilidades y fortalezas sobre los miembros del equipo, lo que podría atribuirle de conocimiento relacionado a la seguridad y/o capacidad del equipo para toma de decisiones. Sin embargo, carece de contexto externo sobre la comunicación que se realiza en GitHub, servicios de mensajería y condiciones del entorno de desarollo.
