@@ -1,0 +1,15 @@
+# Variables de entorno (nunca subir credenciales)
+.env
+.env.*
+!.env.example
+
+# Dependencias y registros
+node_modules/
+*.log
+
+# Quarto (archivos generados al renderizar)
+.quarto/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
