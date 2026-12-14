@@ -163,8 +163,8 @@ La asignación de roles responde a la autoevaluación de competencias técnicas,
 ## Herramientas Colaborativas y Arquitectura Preliminar
 
 - **Control de Versiones (GitHub):** Flujo **GitFlow simplificado** compuesto por la rama `main` (entregables estables), `develop` (integración continua) y ramas `feature/<modulo>-<rol>` asociadas a cada tarea. Todo código y documentación requiere Pull Request revisado por al menos un par, garantizando un historial de *commits* equitativo entre los cuatro integrantes.
-- **Tablero de Control (Kanban):** Tablero compartido en **GitHub Projects / Trello** (*[Enlace por definir en Semana 11]*) con columnas *Por hacer*, *En progreso*, *En revisión* y *Finalizado*.
-- **Repositorio Oficial:** *[URL del repositorio GitHub por definir en Semana 11]*.
+- **Tablero de Control (Kanban):** Tablero compartido en **GitHub Projects** ([https://github.com/users/JhosuaS/projects/1/views/1](https://github.com/users/JhosuaS/projects/1/views/1)), con visualización pública, automatizado y asignado al proyecto (Jair Lezcano y Jhosua Saa como administradores; Justin Guevara y Sebastián Reyes con permisos de escritura), con columnas *Por hacer*, *En progreso*, *En revisión* y *Finalizado*.
+- **Repositorio Oficial:** [https://github.com/jairdavid06/SGA-EPN-Grupo4](https://github.com/jairdavid06/SGA-EPN-Grupo4) (administrado por Jair Lezcano como Líder de Proyecto).
 - **Arquitectura Preliminar:** Se proyecta una arquitectura web monolítica en capas bajo patrón **MVC** (Base de datos relacional PostgreSQL/MySQL + Backend REST + Frontend web responsivo), la cual será formalizada y validada en el hito de la Semana 14.
 
 ## Cronograma Interno Realista (Semanas 9 a 16)
