@@ -1,0 +1,174 @@
+---
+title: "SGA-EPN: Sistema de Gestión de Ayudantías de Cátedra y Pares"
+subtitle: "Hito Semana 11 (Fase 2): Planificación del Proyecto y Cronograma Detallado (WBS) — Ingeniería de Software I (ICCD512 - GR1CC)"
+author:
+  - "Lezcano Jair (Líder de Proyecto y QA)"
+  - "Saa Jhosua (Analista de Requerimientos y Documentación)"
+  - "Guevara Justin (Arquitecto y Desarrollador Backend)"
+  - "Reyes Sebastián (Diseñador UI/UX y Desarrollador Frontend)"
+institute: "Escuela Politécnica Nacional — Facultad de Ingeniería de Sistemas"
+date: "2026-12-13"
+lang: es
+format:
+  pdf:
+    documentclass: article
+    papersize: a4
+    geometry:
+      - top=1.5cm
+      - bottom=1.5cm
+      - left=1.5cm
+      - right=1.5cm
+    fontsize: 10pt
+    linestretch: 1.12
+    toc: true
+    toc-title: "Contenido"
+    number-sections: true
+    include-in-header:
+      text: |
+        \usepackage{enumitem}
+        \setlist{nosep, leftmargin=1.5em}
+        \usepackage{booktabs}
+        \usepackage{longtable}
+---
+
+# Propósito y Alineación con ISO/IEC/IEEE 12207:2008
+
+En el marco de los **Procesos de Proyecto** definidos por el estándar internacional **ISO/IEC/IEEE 12207:2008** —específicamente el **Proceso de Planificación del Proyecto** y el **Proceso de Evaluación y Control del Proyecto**—, este documento formaliza la Estructura de Desglose del Trabajo (WBS) y el cronograma operativo del **Grupo 4** para el desarrollo del **SGA-EPN** (Sistema de Gestión de Ayudantías de Cátedra y Pares) entre las **Semanas 10 y 16** del periodo académico `2026-B`.
+
+El cronograma responde a tres restricciones base acordadas en el Acta de Constitución (`docs/semana-09/AvanceSemana9_Grupo4.qmd`):
+
+- **Horizonte de ejecución:** Cumplimiento estricto de los hitos oficiales del sílabo (Semanas 11, 12, 14, 15 y 16), incorporando la Semana 13 como puente técnico de construcción previa al prototipo.
+- **Capacidad del equipo:** Cuatro integrantes con dedicación de **5 horas semanales** cada uno (**20 horas combinadas por semana** fuera de aula).
+- **Cobertura del MVP:** Garantizar la entrega de los cuatro pilares obligatorios: (1) Gestión de usuarios y roles (`Usuario/Estudiante` y `Administrador/Gestor`), (2) Catálogos y disponibilidad horaria, (3) Validaciones automáticas (cruce horario, duplicados y aforo máximo) y (4) Historial de estados (`Pendiente`, `Aprobada`, `Finalizada`, `Cancelada`), asistencia y reporte resumen.
+
+# Estructura de Desglose del Trabajo (WBS) y Gobernanza por Roles
+
+Para asegurar un historial de *commits* equitativo en Git y evitar conflictos de edición, el trabajo se divide por rol oficial, ámbito de directorios en el repositorio y sufijo de rama conforme a la Guía Operativa del equipo:
+
+| ID Rol | Integrante (GitHub) | Rol Oficial | Ámbito en el Repositorio | Sufijo de Rama |
+| :--- | :--- | :--- | :--- | :--- |
+| **ROL-01** | Jair Lezcano (`jairdavid06`) | Líder de Proyecto y QA | Planificación, cronograma, administración GitHub, `/docs/qa/` y `/tests/`. | `-lider` / `-qa` |
+| **ROL-02** | Jhosua Saa (`JhosuaS`) | Analista de Requerimientos y Docs | Documentación SRS, riesgos y trazabilidad (`/docs/`), apoyo en `/backend/routes/`. | `-analista` |
+| **ROL-03** | Justin Guevara (`JUSTAILS`) | Arquitecto y Desarrollador Backend | Diseño de BD (ER/SQL), arquitectura MVC, lógica de negocio y API (`/backend/`). | `-backend` |
+| **ROL-04** | Sebastián Reyes (`YosoySebass`) | Diseñador UI/UX y Desarrollador Frontend | Sitemap, wireframes, prototipos navegables e interfaz web (`/frontend/`). | `-frontend` |
+
+: Matriz de asignación de ámbitos y gobernanza técnica {#tbl-gobernanza}
+
+La **WBS de primer nivel** organiza el proyecto en cinco paquetes principales alineados al ciclo de vida incremental con prototipado evolutivo:
+
+1. **WBS-1 Gestión, Configuración y Control (ROL-01):** Planificación WBS, tablero Kanban, control de PRs, protección de ramas y cierre de hitos en `main`.
+2. **WBS-2 Análisis, Riesgos y Especificación (ROL-02):** Gestión de riesgos, Documento SRS (RF, RNF, casos de uso, reglas de negocio) y trazabilidad ISO 12207.
+3. **WBS-3 Arquitectura, Datos y Backend (ROL-03):** Definición de stack, modelo lógico/físico SQL, arquitectura MVC, API REST y motor de validaciones.
+4. **WBS-4 Diseño UI/UX y Frontend (ROL-04):** Sitemap de vistas, wireframes, mockups navegables, maquetación responsiva e integración con API.
+5. **WBS-5 Verificación, Validación y Despliegue (ROL-01 + Equipo):** Matriz de casos de prueba V&V, pruebas de integración/casos borde, manual de usuario y despliegue final.
+
+# Cronograma Detallado por Semanas (Semanas 10 a 16)
+
+El siguiente cronograma detalla las actividades, entregables verificables y responsables para cada semana de trabajo hasta la defensa final.
+
+## Resumen Maestro de Hitos y Paquetes Semanales
+
+| Semana | Hito del Sílabo | Paquete WBS / Enfoque Principal | Entregables Verificables | Responsable(s) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Sem. 10–11** | Avance del proyecto | Gobernanza Git, cronograma, riesgos y base técnica. | Cronograma WBS, README, Matriz de Riesgos, estructura base `/backend` y `/frontend`, Kanban. | Todo el equipo (`#8`–`#11`) |
+| **Sem. 12** | Revisión de avance (Parcial) | Especificación SRS y diseño lógico/físico de BD. | Documento SRS completo, modelo ER 3FN + DDL SQL + datos semilla, wireframes de vistas. | `ROL-02`, `ROL-03`, `ROL-04`, `ROL-01` |
+| **Sem. 13** | *(Puente técnico)* | Contratos API, mockups y autenticación base. | Contratos REST (OpenAPI), mockups en Figma, auth/roles en backend y plantilla V&V. | Todo el equipo |
+| **Sem. 14** | Definición del prototipo | Prototipo UI navegable y arquitectura MVC. | Mockups navegables completos, documento de arquitectura MVC, vistas base y CRUDs iniciales. | `ROL-04`, `ROL-03`, `ROL-02`, `ROL-01` |
+| **Sem. 15** | Elaboración del prototipo | MVP funcional conectado a BD con validaciones activas. | Validación de cruces, duplicados y cupos; estados, asistencia, reporte resumen e integración UI. | `ROL-03`, `ROL-04`, `ROL-02`, `ROL-01` |
+| **Sem. 16** | Revisión del prototipo final | Pruebas V&V, despliegue, manual y defensa oral. | Sistema desplegado, informe/matriz V&V ejecutada, manual de usuario y sustentación grupal. | `ROL-01` y Todo el equipo |
+
+: Cronograma maestro semanal del Grupo 4 (Semanas 10 a 16) {#tbl-cronograma-maestro}
+
+## Desglose Operativo por Semana e Integrante
+
+### Semanas 10–11: Avance del Proyecto (Planificación, Riesgos y Estructura Base)
+
+| Código | Actividad / Entregable | Responsable | Carpeta / Rama | Carga | Criterio de Aceptación |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **GES-01** (`#8`) | Cronograma WBS Semanas 10–16 en Quarto y actualización de `README.md`. | **Jair Lezcano** (`ROL-01`) | `docs/semana-11/`, `README.md` (`feature/cronograma-wbs-lider`) | `5 h` | Documento compila en Quarto CI; `README.md` refleja roles y flujo. |
+| **DOC-02** (`#9`) | Matriz de Gestión de Riesgos (ISO 12207) y actualización de enlaces Semana 9. | **Jhosua Saa** (`ROL-02`) | `docs/semana-11/`, `docs/semana-09/` (`feature/matriz-riesgos-analista`) | `5 h` | Al menos 6 riesgos con probabilidad, impacto y mitigación; enlaces actualizados. |
+| **BE-01** (`#10`) | Definición de stack backend/BD e inicialización de estructura MVC en `/backend/`. | **Justin Guevara** (`ROL-03`) | `/backend/` (`feature/estructura-base-backend`) | `5 h` | `backend/README.md`, `.env.example` y carpetas MVC listas. |
+| **FE-01** (`#11`) | Inicialización de `/frontend/` y mapa de vistas (Sitemap) por perfil MVP. | **Sebastián Reyes** (`ROL-04`) | `/frontend/` (`feature/estructura-base-frontend`) | `5 h` | `frontend/README.md`, `sitemap-vistas.md` y estructura inicial listas. |
+
+: Plan operativo detallado de Semanas 10–11 {#tbl-sem11}
+
+### Semana 12: Revisión de Avance — Parcial (SRS y Diseño de Base de Datos)
+
+| Actividad / Entregable | Responsable | Carpeta / Ámbito | Carga | Criterio de Aceptación |
+| :--- | :--- | :--- | :--- | :--- |
+| Cierre de `#2` (`REQ-01`), `#3` (`REQ-02`) y consolidación del **Documento SRS** completo (RF, RNF, casos de uso, reglas de negocio y trazabilidad). | **Jhosua Saa** (`ROL-02`) | `docs/semana-12/` | `5 h` | SRS aprobado en Quarto sin ambigüedades; cubre los 4 pilares del MVP. |
+| Diseño lógico (**Modelo ER en 3FN**) y físico (**script SQL DDL** + datos semilla para asignaturas, usuarios, sesiones e inscripciones). | **Justin Guevara** (`ROL-03`) | `/backend/` + diagrama en docs técnicos | `5 h` | Script SQL ejecuta limpio e impone claves foráneas e integridad referencial. |
+| **Wireframes** de baja/media fidelidad para todas las pantallas de Estudiante y Administrador/Gestor. | **Sebastián Reyes** (`ROL-04`) | `/frontend/` | `5 h` | Todas las vistas del sitemap representadas y validadas frente al SRS. |
+| Revisión cruzada SRS vs. Modelo BD y redacción del **Plan preliminar de Verificación y Validación (V&V)**. | **Jair Lezcano** (`ROL-01`) | `/docs/qa/` | `5 h` | Coherencia verificada para soportar estados, cupos y cruce de horarios. |
+
+: Plan operativo detallado de Semana 12 {#tbl-sem12}
+
+### Semana 13: Puente Técnico Pre-Prototipo (Contratos API, Mockups y Autenticación)
+
+| Actividad / Entregable | Responsable | Carpeta / Ámbito | Carga | Criterio de Aceptación |
+| :--- | :--- | :--- | :--- | :--- |
+| Cierre de `#4` (`API-01`): especificación de contratos de endpoints REST (rutas, payloads JSON, códigos HTTP). | **Jhosua Saa** (`ROL-02`) + **Justin Guevara** (`ROL-03`) | `/backend/routes/` y `/docs/` | `5 h` | Contratos REST completos para auth, catálogos, inscripciones, asistencia y reportes. |
+| Construcción de **mockups navegables en Figma** con flujo completo para ambos roles. | **Sebastián Reyes** (`ROL-04`) | `/frontend/` (enlace y guía) | `5 h` | Navegación interactiva completa entre todas las vistas definidas. |
+| Implementación de modelos/conexión a BD y módulo de **Autenticación y Roles** (`Estudiante` / `Administrador-Gestor`). | **Justin Guevara** (`ROL-03`) | `/backend/` | `5 h` | Registro, login seguro y control de acceso por rol funcionando. |
+| Creación de la **Plantilla de Matriz de Casos de Prueba V&V** vinculada a cada RF/RNF del SRS. | **Jair Lezcano** (`ROL-01`) | `/docs/qa/` y `/tests/` | `5 h` | Matriz trazable con precondiciones, pasos y resultados esperados. |
+
+: Plan operativo detallado de Semana 13 {#tbl-sem13}
+
+### Semana 14: Definición del Prototipo (Mockups Navegables y Arquitectura MVC)
+
+| Actividad / Entregable | Responsable | Carpeta / Ámbito | Carga | Criterio de Aceptación |
+| :--- | :--- | :--- | :--- | :--- |
+| Entrega formal del **Prototipo UI navegable completo** y maquetación base HTML/CSS/JS en `/frontend/` (Login y Dashboards). | **Sebastián Reyes** (`ROL-04`) | `/frontend/` | `5 h` | Prototipo navegable completo y vistas base responsivas levantadas. |
+| Documento de **Arquitectura del Sistema (MVC)** e implementación de endpoints CRUD de **Catálogos, Horarios y Cupos**. | **Justin Guevara** (`ROL-03`) | `/backend/` | `5 h` | Diagrama de capas/componentes documentado y CRUDs operativos. |
+| Consolidación documental del **Hito Semana 14** en Quarto y verificación de trazabilidad SRS–Arquitectura. | **Jhosua Saa** (`ROL-02`) | `docs/semana-14/` | `5 h` | Informe Semana 14 compila a PDF y enlaza prototipo con arquitectura. |
+| **Evaluación heurística de usabilidad** sobre el prototipo navegable y validación de cobertura de los 4 pilares del MVP. | **Jair Lezcano** (`ROL-01`) | `/docs/qa/` | `5 h` | Checklist de usabilidad ejecutado y observaciones registradas como issues. |
+
+: Plan operativo detallado de Semana 14 {#tbl-sem14}
+
+### Semana 15: Elaboración del Prototipo (MVP Funcional con Validaciones Activas)
+
+| Actividad / Entregable | Responsable | Carpeta / Ámbito | Carga | Criterio de Aceptación |
+| :--- | :--- | :--- | :--- | :--- |
+| Implementación de **reglas críticas de negocio** (cruce de horarios, no duplicidad, aforo máximo), estados (`Pendiente`, `Aprobada`, `Finalizada`, `Cancelada`), asistencia y reporte resumen. | **Justin Guevara** (`ROL-03`) | `/backend/` | `5 h` | API rechaza cruces, duplicados y exceso de cupos; persiste estados y asistencia sin errores. |
+| Integración completa de `/frontend/` con la API REST (inscripciones, historial, control de asistencia, reportes y mensajes claros de error). | **Sebastián Reyes** (`ROL-04`) | `/frontend/` | `5 h` | Flujo completo usable de extremo a extremo desde navegador. |
+| Apoyo en definición/documentación de rutas (`/backend/routes/`) y actualización del SRS ante ajustes de implementación. | **Jhosua Saa** (`ROL-02`) | `/backend/routes/` y `/docs/` | `5 h` | Rutas y documentación sincronizadas con el comportamiento real del MVP. |
+| **Pruebas de integración continuas** sobre cada PR (casos felices y casos borde: solapamiento exacto, cupo al límite, doble inscripción) y reporte de defectos. | **Jair Lezcano** (`ROL-01`) | `/tests/` y `/docs/qa/` | `5 h` | Evidencia de pruebas ejecutadas y bugs críticos reportados y cerrados antes de Semana 16. |
+
+: Plan operativo detallado de Semana 15 {#tbl-sem15}
+
+### Semana 16: Revisión del Prototipo Final (Despliegue, V&V, Manual y Defensa)
+
+| Actividad / Entregable | Responsable | Carpeta / Ámbito | Carga | Criterio de Aceptación |
+| :--- | :--- | :--- | :--- | :--- |
+| Ejecución final de la **Matriz de Pruebas V&V** con evidencias y redacción del **Manual de Usuario** (perfil Estudiante y Gestor). | **Jair Lezcano** (`ROL-01`) | `/docs/qa/`, `docs/semana-16/` | `5 h` | 100% de casos críticos aprobados; manual claro paso a paso. |
+| **Despliegue web** del sistema (BD, backend y frontend accesibles) y corrección de incidencias finales. | **Justin Guevara** (`ROL-03`) + **Sebastián Reyes** (`ROL-04`) | `/backend/`, `/frontend/` | `5 h` | Sistema operativo en entorno de demostración sin errores en BD. |
+| Compilación final de documentación ISO 12207, matriz de trazabilidad completa y consolidado de uso de IA. | **Jhosua Saa** (`ROL-02`) | `docs/semana-16/` | `5 h` | Paquete documental coherente al 100% con el sistema desplegado. |
+| **Ensayo general y defensa oral grupal** (verificación de dominio técnico individual del diseño y código fuente sin asistencia externa). | **Todo el equipo** | N/A (sesión grupal) | incluido | Los 4 integrantes responden con solvencia técnica en la sustentación. |
+
+: Plan operativo detallado de Semana 16 {#tbl-sem16}
+
+# Ruta Crítica, Dependencias y Mecanismo de Control
+
+## Dependencias Críticas del Cronograma
+
+Para evitar cuellos de botella en las semanas finales, el equipo debe respetar cuatro dependencias secuenciales obligatorias:
+
+1. **Stack tecnológico (Semana 11) -> Modelo físico SQL (Semana 12):** Ninguna tabla o migración definitiva inicia sin haber cerrado `BE-01` (`#10`).
+2. **SRS y Reglas de Negocio (Semana 12) -> Contratos REST (Semana 13) -> Validaciones MVP (Semana 15):** Los endpoints deben reflejar exactamente los estados oficiales (`Pendiente`, `Aprobada`, `Finalizada`, `Cancelada`) y las tres validaciones obligatorias.
+3. **Sitemap (Semana 11) -> Wireframes (Semana 12) -> Prototipo navegable (Semana 14) -> Integración UI (Semana 15):** Todo cambio visual se valida antes de maquetar para evitar retrabajo.
+4. **MVP integrado (Semana 15) -> Pruebas V&V y Despliegue (Semana 16):** Ninguna funcionalidad nueva se introduce durante la Semana 16; esa semana se reserva exclusivamente a estabilización, pruebas, documentación final y defensa.
+
+## Control Semanal y Trazabilidad en GitHub
+
+El seguimiento del cronograma se ejecuta bajo el **Proceso de Evaluación y Control del Proyecto (ISO/IEC/IEEE 12207)** mediante:
+
+- **Milestones semanales en GitHub:** Cada tarea pertenece a un Milestone oficial (`Semana 11`, `Semana 12`, etc.) y a un único responsable.
+- **Tablero Kanban (GitHub Projects):** Flujo visual con columnas *Por hacer*, *En progreso*, *En revisión* y *Finalizado*, administrado por el Líder (`ROL-01`).
+- **Flujo GitFlow simplificado y regla *"Sin Issue no hay PR"*:** Toda rama nace desde `develop` con el formato `feature/<modulo>-<rol>`, utiliza *Conventional Commits* referenciando el Issue (`#ID`), incluye `Closes #<id>` en el Pull Request y requiere al menos una aprobación cruzada de otro rol antes del *merge*.
+- **Cierre de hitos en `main`:** Únicamente al finalizar cada hito evaluado (Semanas 9, 11, 12, 14, 15 y 16), el Líder fusiona `develop` hacia `main`.
+
+# Uso Declarado de Inteligencia Artificial
+
+- **Herramienta utilizada:** Antigravity (Gemini 4 Hydrogen High).
+- **Propósito del uso:** Apoyo para estructurar la Estructura de Desglose del Trabajo (WBS), alinear los paquetes semanales con los hitos del sílabo de la asignatura `ICCD512`, verificar el cumplimiento de la separación de directorios de la Guía Operativa del Grupo 4 y validar la sintaxis del documento `.qmd` para Quarto.
+- **Revisión y validación:** La distribución de cargas horarias (5 horas semanales por integrante), la asignación de responsabilidades y las dependencias técnicas fueron revisadas y aprobadas por el Líder de Proyecto (`ROL-01`), quien asume el control del cronograma y su exposición durante la defensa oral de la Semana 16.
