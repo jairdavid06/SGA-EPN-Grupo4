@@ -1,16 +1,19 @@
 # Frontend — SGA-EPN
 
-Estructura inicial del frontend para el proyecto SGA-EPN.
+Estructura, documentación visual y base técnica del frontend para el proyecto **SGA-EPN (Grupo 4)** — **ROL-04 (Diseñador UI/UX y Desarrollador Frontend)**.
 
-## Tecnología
-- HTML5, CSS3 y JavaScript.
+## Tecnología y Herramientas
+- **Interfaz web:** HTML5, CSS3 y JavaScript (sin frameworks adicionales en la base inicial).
+- **Diseño UI/UX:** Wireframes de baja/media fidelidad (Semana 12) y prototipos navegables en Figma (Semana 13–14).
 
 ## Estructura de Carpetas
-- `README.md`: guía del frontend y ejecución local.
-- `sitemap-vistas.md`: mapa de vistas y flujo para Estudiante y Gestor.
+- `README.md`: guía del frontend, documentación visual y ejecución local.
+- `sitemap-vistas.md`: mapa de vistas, actores/perfiles MVP, validaciones y flujo de navegación.
+- `docs/wireframes.md`: especificación descriptiva de cada wireframe de baja/media fidelidad (Semana 12 — `#19`).
+- `docs/wireframes/`: bocetos PNG exportados por vista para los perfiles `Usuario/Estudiante` y `Administrador/Gestor`.
 - `index.html`: página base inicial.
-- `styles/main.css`: estilos y variables base.
-- `scripts/main.js`: script base.
+- `styles/main.css`: estilos y variables visuales base (paleta EPN/FIS y diseño responsivo).
+- `scripts/main.js`: script base para lógica y validación en cliente.
 
 ## Cómo Ejecutar en Local
 1. Abre la carpeta del proyecto en **Visual Studio Code**.
