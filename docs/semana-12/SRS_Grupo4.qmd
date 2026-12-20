@@ -48,7 +48,7 @@ En cumplimiento de los **Procesos Técnicos** del estándar internacional **ISO/
 | **Documentos Base** | Acta de Constitución (`semana-09`), Cronograma WBS y Matriz de Riesgos (`semana-11`) |
 | **Stack Tecnológico** | Frontend: `HTML5`, `CSS3`, `JS` \| Backend: `Node.js 24`, `Express 5` \| BD: `PostgreSQL 18` |
 
-: Ficha de control y trazabilidad del documento SRS {#tbl-ficha-srs}
+: Ficha de control y trazabilidad del documento SRS {#tbl-ficha-srs tbl-colwidths="[28,72]"}
 
 ## Propósito y Audiencia
 
@@ -99,7 +99,7 @@ De acuerdo con el Acta de Constitución (`docs/semana-09/AvanceSemana9_Grupo4.qm
 | **Estudiante** | `Usuario / Estudiante` | Estudiante de la FIS / EPN | Crear cuenta propia, iniciar sesión, consultar y filtrar el catálogo de ayudantías, solicitar inscripción o agendar citas en sesiones disponibles, cancelar inscripciones activas y revisar su historial de estados y asistencias. |
 | **Administrador/Gestor** | `Administrador / Gestor` | **Ayudante de Cátedra / Par** y **Coordinación / Administrador** | Iniciar sesión, administrar el catálogo maestro de asignaturas y ayudantes, crear/editar sesiones y franjas horarias sin traslapes, aprobar o rechazar solicitudes de inscripción, registrar asistencia por sesión y consultar reportes resumen. |
 
-: Caracterización de actores UML del sistema SGA-EPN {#tbl-actores-uml}
+: Caracterización de actores UML del sistema SGA-EPN {#tbl-actores-uml tbl-colwidths="[18,17,22,43]"}
 
 > *Nota de alcance operativo:* En el MVP, tanto el Ayudante de Cátedra/Par como el Coordinador comparten credenciales bajo el perfil `Administrador/Gestor` para mantener la simplicidad del control de acceso en 8 semanas sin comprometer las reglas de negocio sobre sesiones, aprobaciones y asistencia.
 
@@ -123,7 +123,7 @@ Las siguientes reglas de negocio gobiernan de forma transversal la lógica del b
 | **RN-06** | **Control estricto de aforo máximo** | La cantidad de inscripciones activas (`Pendiente` + `Aprobada`) de una sesión nunca podrá superar su `cupo_maximo` (`cupos_ocupados <= cupo_maximo`). La verificación e inserción deben ejecutarse dentro de una transacción SQL con bloqueo pesimista (`SELECT ... FOR UPDATE` sobre la sesión) y restricción `CHECK` en BD; ante falta de cupo se responde HTTP `409 Conflict`. |
 | **RN-07** | **Asistencia exclusiva sobre inscripciones aprobadas** | El registro de asistencia (`Presente` o `Ausente`) solo puede aplicarse a inscripciones en estado `Aprobada` pertenecientes a la sesión evaluada. Al registrar la asistencia de una inscripción, su estado transiciona a `Finalizada`. |
 
-: Catálogo de reglas de negocio obligatorias del MVP {#tbl-reglas-negocio}
+: Catálogo de reglas de negocio obligatorias del MVP {#tbl-reglas-negocio tbl-colwidths="[9,23,68]"}
 
 # Requerimientos Funcionales (`RF`)
 
@@ -138,7 +138,7 @@ Los requerimientos funcionales se organizan según los **cuatro pilares técnico
 | **RF-03** | **Control de acceso por rol (RBAC)** | Alta | El sistema debe validar el rol autenticado en cada petición protegida de la API REST y en la navegación de vistas, impidiendo que un `Estudiante` ejecute operaciones de `Administrador/Gestor` (retornando HTTP `403 Forbidden`) y viceversa. |
 | **RF-04** | **Gestión de cuentas Administrador/Gestor** | Media | Las cuentas con perfil `Administrador/Gestor` no pueden auto-registrarse desde el formulario público; deben existir mediante precarga inicial (*seed* de BD) o ser creadas únicamente por un `Administrador/Gestor` ya autenticado. |
 
-: Requerimientos funcionales del Pilar 1 — Usuarios y Roles {#tbl-rf-pilar1}
+: Requerimientos funcionales del Pilar 1 — Usuarios y Roles {#tbl-rf-pilar1 tbl-colwidths="[9,23,10,58]"}
 
 ## Pilar 2: Catálogos, Horarios y Cupos
 
@@ -149,7 +149,7 @@ Los requerimientos funcionales se organizan según los **cuatro pilares técnico
 | **RF-07** | **Mantenimiento (CRUD) de sesiones y franjas horarias** | Alta | El `Administrador/Gestor` debe poder crear, modificar, listar y cancelar/eliminar sesiones de ayudantía asociadas a una asignatura y a un ayudante, definiendo: `fecha`, `hora_inicio`, `hora_fin` (con `hora_fin > hora_inicio`), `modalidad` (`Presencial` o `Virtual`), `ubicacion_o_enlace` (aula o URL de reunión) y `cupo_maximo` (`>= 1`). Al editar el `cupo_maximo`, no puede reducirse por debajo del número actual de inscripciones activas. |
 | **RF-08** | **Consulta y filtrado de catálogo de sesiones** | Alta | El `Estudiante` debe poder visualizar el listado de sesiones disponibles con su asignatura, ayudante, fecha, horario, modalidad y cupos restantes (`cupo_maximo - cupos_ocupados`), pudiendo filtrar al menos por asignatura, fecha, modalidad y disponibilidad de cupos. |
 
-: Requerimientos funcionales del Pilar 2 — Catálogos, Horarios y Cupos {#tbl-rf-pilar2}
+: Requerimientos funcionales del Pilar 2 — Catálogos, Horarios y Cupos {#tbl-rf-pilar2 tbl-colwidths="[9,23,10,58]"}
 
 ## Pilar 3: Inscripciones, Agendamiento y Validaciones Automáticas
 
@@ -162,7 +162,7 @@ Los requerimientos funcionales se organizan según los **cuatro pilares técnico
 | **RF-13** | **Aprobación o rechazo de solicitudes** | Alta | El `Administrador/Gestor` debe poder revisar las inscripciones en estado `Pendiente` de cada sesión y aprobarlas (`Pendiente -> Aprobada`) o rechazarlas (`Pendiente -> Cancelada`), registrando opcionalmente un motivo breve y liberando el cupo en caso de rechazo. |
 | **RF-14** | **Cancelación de inscripción por el Estudiante** | Alta | El `Estudiante` debe poder cancelar cualquiera de sus inscripciones que se encuentre en estado `Pendiente` o `Aprobada` antes de ejecutada la sesión (`-> Cancelada`), liberando el cupo inmediatamente conforme a `RN-02`. |
 
-: Requerimientos funcionales del Pilar 3 — Inscripciones y Validaciones {#tbl-rf-pilar3}
+: Requerimientos funcionales del Pilar 3 — Inscripciones y Validaciones {#tbl-rf-pilar3 tbl-colwidths="[9,23,10,58]"}
 
 ## Pilar 4: Historial, Asistencia y Reportes
 
@@ -173,7 +173,7 @@ Los requerimientos funcionales se organizan según los **cuatro pilares técnico
 | **RF-17** | **Finalización de inscripciones asistidas** | Alta | Al guardar el registro de asistencia de una sesión (`RF-16`), el sistema debe actualizar automáticamente las inscripciones evaluadas desde `Aprobada` hacia el estado `Finalizada` (`RN-07`). |
 | **RF-18** | **Generación y consulta de reporte resumen** | Media | El `Administrador/Gestor` debe poder consultar un reporte consolidado (con filtro opcional por asignatura o rango de fechas) que muestre: total de sesiones programadas/dictadas, distribución de inscripciones por estado, porcentaje de ocupación de cupos y tasa global de asistencia (`Presentes / Total evaluados`). |
 
-: Requerimientos funcionales del Pilar 4 — Historial, Asistencia y Reportes {#tbl-rf-pilar4}
+: Requerimientos funcionales del Pilar 4 — Historial, Asistencia y Reportes {#tbl-rf-pilar4 tbl-colwidths="[9,23,10,58]"}
 
 # Requerimientos No Funcionales (`RNF`)
 
@@ -192,7 +192,7 @@ Los requerimientos no funcionales se especifican con criterios medibles de verif
 | **RNF-09** | **Disponibilidad y Manejo de Errores** | El servidor debe exponer los endpoints de diagnóstico `/api/health` y `/api/health/db` y capturar errores asíncronos en Express 5 devolviendo respuestas JSON uniformes (`400`, `401`, `403`, `404`, `409`, `500`). | Pruebas de endpoints de salud y manejo global de excepciones sin caída del proceso Node.js. |
 | **RNF-10** | **Trazabilidad** | Todo requerimiento `RF`/`RNF` debe mantener trazabilidad bidireccional hacia al menos un Caso de Uso (`CU`), un Issue/PR en GitHub y un Caso de Prueba en la Matriz V&V de QA. | Auditoría documental de la matriz de trazabilidad previa a Semana 16. |
 
-: Catálogo de requerimientos no funcionales del sistema SGA-EPN {#tbl-rnf}
+: Catálogo de requerimientos no funcionales del sistema SGA-EPN {#tbl-rnf tbl-colwidths="[9,18,43,30]"}
 
 # Modelado UML y Especificación de Casos de Uso
 
@@ -241,24 +241,24 @@ El siguiente diagrama vectorial UML sintetiza las interacciones de los dos actor
 
 % Casos de uso dentro del sistema (centro)
 % Pilar 1: Usuarios y Roles
-\node[usecase] (cu01) at (0, 8.6) {CU-01: Registrarse\\como Estudiante};
-\node[usecase] (cu02) at (0, 7.0) {CU-02: Iniciar Sesi\'on\\y Validar Rol};
+\node[usecase] (cu01) at (0, 9.0) {CU-01: Registrarse\\como Estudiante};
+\node[usecase] (cu02) at (0, 7.4) {CU-02: Iniciar Sesi\'on\\y Validar Rol};
 
 % Pilar 2: Catalogos y Horarios
-\node[usecase] (cu05) at (-2.5, 4.4) {CU-05: Consultar Cat\'alogo\\y Horarios};
-\node[usecase] (cu03) at (2.8, 4.7) {CU-03: Gestionar Asignaturas\\y Ayudantes};
-\node[usecase] (cu04) at (2.8, 3.1) {CU-04: Gestionar Sesiones,\\Horarios y Cupos};
+\node[usecase] (cu05) at (-2.2, 4.7) {CU-05: Consultar Cat\'alogo\\y Horarios};
+\node[usecase] (cu03) at (2.4, 4.9) {CU-03: Gestionar Asignaturas\\y Ayudantes};
+\node[usecase] (cu04) at (2.4, 3.3) {CU-04: Gestionar Sesiones,\\Horarios y Cupos};
 
 % Pilar 3: Inscripciones y Validaciones
-\node[usecase] (cu06) at (-2.5, 0.9) {CU-06: Solicitar Inscripci\'on\\/ Agendar Cita};
-\node[subcase] (val)  at (0.2, -0.7) {Validar Cruce, Duplicidad\\y Aforo M\'aximo};
-\node[usecase] (cu08) at (-2.5, -2.1) {CU-08: Cancelar\\Inscripci\'on Activa};
-\node[usecase] (cu07) at (2.8, 0.7) {CU-07: Aprobar o Rechazar\\Solicitud};
+\node[usecase] (cu06) at (-2.9, 1.0) {CU-06: Solicitar Inscripci\'on\\/ Agendar Cita};
+\node[subcase] (val)  at (1.1, -0.3) {Validar Cruce, Duplicidad\\y Aforo M\'aximo};
+\node[usecase] (cu08) at (-2.9, -1.6) {CU-08: Cancelar\\Inscripci\'on Activa};
+\node[usecase] (cu07) at (2.8, -2.3) {CU-07: Aprobar o Rechazar\\Solicitud};
 
 % Pilar 4: Historial, Asistencia y Reportes
-\node[usecase] (cu09) at (-2.5, -4.7) {CU-09: Consultar Historial\\y Detalle};
-\node[usecase] (cu10) at (2.8, -4.3) {CU-10: Registrar Asistencia\\y Finalizar Sesi\'on};
-\node[usecase] (cu11) at (2.8, -6.0) {CU-11: Consultar Reporte\\Resumen de Uso};
+\node[usecase] (cu09) at (-2.7, -4.8) {CU-09: Consultar Historial\\y Detalle};
+\node[usecase] (cu10) at (2.6, -4.5) {CU-10: Registrar Asistencia\\y Finalizar Sesi\'on};
+\node[usecase] (cu11) at (2.6, -6.2) {CU-11: Consultar Reporte\\Resumen de Uso};
 
 % Agrupadores de pilares (fondo)
 \begin{scope}[on background layer]
@@ -273,28 +273,28 @@ El siguiente diagrama vectorial UML sintetiza las interacciones de los dos actor
 \end{scope}
 
 % Actores fuera de la frontera
-\umlactor{-7.6, 1.2}{est}{Estudiante\\(Usuario)}
-\umlactor{7.9, 1.2}{gest}{Administrador /\\Gestor}
+\umlactor{-7.9, 2.7}{est}{Estudiante\\(Usuario)}
+\umlactor{8.1, 2.5}{gest}{Administrador /\\Gestor}
 
 % Relaciones Estudiante
-\draw[assoc] (-6.9, 1.8) -- (cu01.west);
-\draw[assoc] (-6.9, 1.6) -- (cu02.west);
-\draw[assoc] (-6.9, 1.4) -- (cu05.west);
-\draw[assoc] (-6.9, 1.1) -- (cu06.west);
-\draw[assoc] (-6.9, 0.7) -- (cu08.west);
-\draw[assoc] (-6.9, 0.4) -- (cu09.west);
+\draw[assoc] (-7.2, 3.3) -- (cu01.west);
+\draw[assoc] (-7.2, 3.1) -- (cu02.west);
+\draw[assoc] (-7.2, 2.9) -- (cu05.west);
+\draw[assoc] (-7.2, 2.6) -- (cu06.west);
+\draw[assoc] (-7.2, 2.2) -- (cu08.west);
+\draw[assoc] (-7.2, 1.9) -- (cu09.west);
 
 % Relaciones Administrador/Gestor
-\draw[assoc] (7.1, 1.7) -- (cu02.east);
-\draw[assoc] (7.1, 1.5) -- (cu03.east);
-\draw[assoc] (7.1, 1.3) -- (cu04.east);
-\draw[assoc] (7.1, 1.0) -- (cu07.east);
-\draw[assoc] (7.1, 0.6) -- (cu10.east);
-\draw[assoc] (7.1, 0.3) -- (cu11.east);
+\draw[assoc] (7.3, 3.1) -- (cu02.east);
+\draw[assoc] (7.3, 2.9) -- (cu03.east);
+\draw[assoc] (7.3, 2.6) -- (cu04.east);
+\draw[assoc] (7.3, 2.2) -- (cu07.east);
+\draw[assoc] (7.3, 1.9) -- (cu10.east);
+\draw[assoc] (7.3, 1.6) -- (cu11.east);
 
 % Relaciones UML include / extend
-\draw[relinc] (cu06.south east) -- node[above right, sloped, font=\sffamily\scriptsize] {$\ll$include$\gg$} (val.north west);
-\draw[relinc] (cu04.south west) -- node[above, sloped, font=\sffamily\scriptsize] {$\ll$include$\gg$} (val.north east);
+\draw[relinc] (cu06.east) -- node[above, sloped, font=\sffamily\scriptsize] {$\ll$include$\gg$} (val.north west);
+\draw[relinc] (cu04.south west) -- node[right, font=\sffamily\scriptsize] {$\ll$include$\gg$} (val.north);
 \draw[relinc] (cu06.north) -- node[left, font=\sffamily\scriptsize] {$\ll$extend$\gg$} (cu05.south);
 
 \end{tikzpicture}%
@@ -327,21 +327,21 @@ El ciclo de vida de cada inscripción o cita agendada sigue estrictamente las tr
   trans/.style={->, >=Stealth, thick}
 ]
 
-\node[init] (start) at (0, 2.2) {};
-\node[state] (pend) at (3.2, 2.2) {\textbf{Pendiente}\\{\scriptsize (Cupo reservado)}};
-\node[state] (aprob) at (8.4, 2.2) {\textbf{Aprobada}\\{\scriptsize (Confirmada para sesi\'on)}};
-\node[term] (fin) at (13.4, 2.2) {\textbf{Finalizada}\\{\scriptsize (Asistencia registrada)}};
-\node[term] (canc) at (5.8, -0.8) {\textbf{Cancelada}\\{\scriptsize (Cupo liberado)}};
-\node[final] (endf) at (15.7, 2.2) {};
-\node[final] (endc) at (5.8, -2.5) {};
+\node[init] (start) at (0, 2.4) {};
+\node[state] (pend) at (3.9, 2.4) {\textbf{Pendiente}\\{\scriptsize (Cupo reservado)}};
+\node[state] (aprob) at (9.7, 2.4) {\textbf{Aprobada}\\{\scriptsize (Confirmada para sesi\'on)}};
+\node[term] (fin) at (15.5, 2.4) {\textbf{Finalizada}\\{\scriptsize (Asistencia registrada)}};
+\node[term] (canc) at (6.8, -1.0) {\textbf{Cancelada}\\{\scriptsize (Cupo liberado)}};
+\node[final] (endf) at (18.1, 2.4) {};
+\node[final] (endc) at (6.8, -2.8) {};
 
-\draw[trans] (start) -- node[above, font=\sffamily\scriptsize] {Solicita cupo [v\'alido]} (pend);
-\draw[trans] (pend) -- node[above, font=\sffamily\scriptsize] {Gestor aprueba (CU-07)} (aprob);
-\draw[trans] (aprob) -- node[above, font=\sffamily\scriptsize] {Registra asistencia (CU-10)} (fin);
+\draw[trans] (start) -- node[above=3pt, align=center, font=\sffamily\scriptsize] {Solicita cupo\\{[v\'alido]}} (pend);
+\draw[trans] (pend) -- node[above=3pt, align=center, font=\sffamily\scriptsize] {Gestor aprueba\\(CU-07)} (aprob);
+\draw[trans] (aprob) -- node[above=3pt, align=center, font=\sffamily\scriptsize] {Registra asistencia\\(CU-10)} (fin);
 \draw[trans] (fin) -- (endf);
 
-\draw[trans] (pend.south) -- node[left, pos=0.45, align=right, font=\sffamily\scriptsize] {Estudiante cancela (CU-08)\\o Gestor rechaza (CU-07)} (canc.north west);
-\draw[trans] (aprob.south) -- node[right, pos=0.45, align=left, font=\sffamily\scriptsize] {Estudiante cancela\\antes de sesi\'on (CU-08)} (canc.north east);
+\draw[trans] (pend.south) -- node[left=2pt, pos=0.45, align=right, font=\sffamily\scriptsize] {Estudiante cancela (CU-08)\\o Gestor rechaza (CU-07)} (canc.north west);
+\draw[trans] (aprob.south) -- node[right=2pt, pos=0.45, align=left, font=\sffamily\scriptsize] {Estudiante cancela\\antes de sesi\'on (CU-08)} (canc.north east);
 \draw[trans] (canc) -- (endc);
 
 \end{tikzpicture}%
@@ -591,7 +591,7 @@ El ciclo de vida de cada inscripción o cita agendada sigue estrictamente las tr
 
 # Matrices de Trazabilidad
 
-## Trazabilidad Pilares MVP ↔ Requerimientos ↔ Casos de Uso ↔ Vistas
+## Trazabilidad Pilares MVP, Requerimientos, Casos de Uso y Vistas
 
 | Pilar del MVP | Requerimientos (`RF`) | Casos de Uso (`CU`) | Reglas (`RN`) | Vistas Frontend (`sistemap-vistass.md`) |
 | :--- | :--- | :--- | :--- | :--- |
@@ -600,11 +600,11 @@ El ciclo de vida de cada inscripción o cita agendada sigue estrictamente las tr
 | **3. Inscripciones y Validaciones** | `RF-09`, `RF-10`, `RF-11`, `RF-12`, `RF-13`, `RF-14` | `CU-06`, `CU-07`, `CU-08` | `RN-01`, `RN-02`, `RN-03`, `RN-05`, `RN-06` | `detalle-ayudantia.html`, `gestion-ayudantias.html`, `detalle-inscripcion.html` |
 | **4. Historial, Asistencia y Reportes** | `RF-15`, `RF-16`, `RF-17`, `RF-18` | `CU-09`, `CU-10`, `CU-11` | `RN-01`, `RN-07` | `historial-inscripciones.html`, `detalle-inscripcion.html`, `asistencia.html`, `reportes.html` |
 
-: Matriz de trazabilidad horizontal entre Pilares MVP, RF, CU, RN y Vistas {#tbl-trazabilidad-rf}
+: Matriz de trazabilidad horizontal entre Pilares MVP, RF, CU, RN y Vistas {#tbl-trazabilidad-rf tbl-colwidths="[16,20,16,16,32]"}
 
-## Trazabilidad RNF ↔ Mecanismo Técnico ↔ Riesgos Mitigados
+## Trazabilidad RNF, Mecanismo Técnico y Riesgos Mitigados
 
-| Requerimientos (`RNF`) | Mecanismo Técnico de Implementación | Riesgos Mitigados (`MatrizRiesgos_Grupo4.qmd`) | Momento de Validación (`WBS`) |
+| Requerimientos (`RNF`) | Mecanismo Técnico de Implementación | Riesgos Mitigados | Validación (`WBS`) |
 | :--- | :--- | :--- | :--- |
 | `RNF-01`, `RNF-02` | Hashing `bcrypt`/`scrypt`, SQL parametrizado (`pg`), `.env` en `.gitignore` | Integridad de credenciales y seguridad básica | Semana 13 y 15 |
 | `RNF-03`, `RNF-04` | Esquema 3FN, `CHECK`, índice `UNIQUE` parcial y transacciones `SELECT ... FOR UPDATE` | `RSK-NEG-01` (concurrencia en cupos), `RSK-NEG-02` (duplicidad) | Semana 12 y 15 |
@@ -612,7 +612,7 @@ El ciclo de vida de cada inscripción o cita agendada sigue estrictamente las tr
 | `RNF-06`, `RNF-07` | Diseño CSS3 responsivo y mensajes HTTP `400`/`409` descriptivos en español | `RSK-ALC-02` (esfuerzo UI/UX y usabilidad) | Semana 14 y 16 |
 | `RNF-08`, `RNF-10` | Arquitectura MVC en capas, Issue/PR por requisito, matriz de pruebas V&V | `RSK-ALC-01` (*Scope Creep*), `RSK-DIS-01` | Semana 12 a 16 |
 
-: Matriz de trazabilidad de Requerimientos No Funcionales y mitigación de riesgos {#tbl-trazabilidad-rnf}
+: Matriz de trazabilidad de Requerimientos No Funcionales y mitigación de riesgos {#tbl-trazabilidad-rnf tbl-colwidths="[15,35,32,18]"}
 
 # Uso Declarado de Inteligencia Artificial
 
@@ -639,6 +639,7 @@ Todo el contenido del SRS (reglas de negocio, requerimientos funcionales y no fu
 ## Limitaciones y consideraciones éticas
 
 - La IA actúa únicamente como asistente de análisis y redacción; la validez funcional de las reglas de negocio y el alcance del MVP recaen íntegramente en el Grupo 4.
-- La herramienta no ejecuta ni sustituye la verificación visual directa del PDF en Quarto cuando no se dispone de TeX/Quarto local, por lo que el equipo verifica el resultado final mediante el workflow `docs-check.yml` en GitHub Actions.
-- Se declara con transparencia el uso de IA siguiendo las políticas de la cátedra `ICCD512`, sin exponer credenciales, datos personales ni información institucional confidencial.
+- Toda especificación generada se verifica mediante compilación en Quarto y revisión cruzada por pares antes de su integración en la rama `develop`.
+- Se declara con transparencia el uso de IA conforme a las políticas de la cátedra `ICCD512`, sin ingresar credenciales, datos personales ni información institucional confidencial.
 - Todos los integrantes se comprometen a dominar íntegramente los requerimientos, reglas de validación y casos de uso especificados para la defensa oral de la Semana 16.
+
