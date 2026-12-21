@@ -1,0 +1,645 @@
+---
+title: "SGA-EPN: Especificación de Requerimientos de Software (SRS)"
+subtitle: "Hito Semana 12 (Fase 2): Revisión de Avance (Parcial) — Ingeniería de Software I (ICCD512 - GR1CC)"
+author:
+  - "Lezcano Jair (Líder de Proyecto y QA)"
+  - "Saa Jhosua (Analista de Requerimientos y Documentación)"
+  - "Guevara Justin (Arquitecto y Desarrollador Backend)"
+  - "Reyes Sebastián (Diseñador UI/UX y Desarrollador Frontend)"
+institute: "Escuela Politécnica Nacional — Facultad de Ingeniería de Sistemas"
+date: "2026-12-17"
+lang: es
+format:
+  pdf:
+    documentclass: article
+    papersize: a4
+    geometry:
+      - top=1.5cm
+      - bottom=1.5cm
+      - left=1.5cm
+      - right=1.5cm
+    fontsize: 10pt
+    linestretch: 1.12
+    toc: true
+    toc-title: "Contenido"
+    number-sections: true
+    include-in-header:
+      text: |
+        \usepackage{enumitem}
+        \setlist{nosep, leftmargin=1.5em}
+        \usepackage{booktabs}
+        \usepackage{longtable}
+        \usepackage{graphicx}
+        \usepackage{tikz}
+        \usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds, calc}
+---
+
+# Ficha de Control Documental e Introducción
+
+En cumplimiento de los **Procesos Técnicos** del estándar internacional **ISO/IEC/IEEE 12207:2008** —específicamente el **Proceso de Definición de Requisitos de los Stakeholders** y el **Proceso de Análisis de Requisitos del Sistema**— junto con los lineamientos estructurales de **ISO/IEC/IEEE 29148 / IEEE 830**, el presente documento formaliza la **Especificación de Requerimientos de Software (SRS)** del sistema **SGA-EPN: Sistema de Gestión de Ayudantías de Cátedra y Pares** para la Facultad de Ingeniería de Sistemas (FIS) de la Escuela Politécnica Nacional.
+
+| Atributo Documental | Especificación Formal |
+| :--- | :--- |
+| **Código / Hito** | `DOC-03` — Hito Semana 12 (Revisión de Avance / Parcial) |
+| **Issue de Referencia** | `#17` (consolida y cierra formalmente los pendientes `#2` y `#3`) |
+| **Estándares Aplicados** | ISO/IEC/IEEE 12207:2008; ISO/IEC/IEEE 29148 (SRS) |
+| **Versión / Estado** | `v1.0` — Línea base de requerimientos del MVP |
+| **Responsable Principal** | Jhosua Saa (`ROL-02`, Analista de Requerimientos y Documentación) |
+| **Documentos Base** | Acta de Constitución (`semana-09`), Cronograma WBS y Matriz de Riesgos (`semana-11`) |
+| **Stack Tecnológico** | Frontend: `HTML5`, `CSS3`, `JS` \| Backend: `Node.js 24`, `Express 5` \| BD: `PostgreSQL 18` |
+
+: Ficha de control y trazabilidad del documento SRS {#tbl-ficha-srs tbl-colwidths="[28,72]"}
+
+## Propósito y Audiencia
+
+Este SRS establece el contrato técnico verificable entre el análisis de necesidades del campus y las fases posteriores de diseño, construcción y pruebas del MVP:
+
+- **Arquitecto y Desarrollador Backend (`ROL-03`):** Define las entidades, restricciones de integridad referencial, reglas transaccionales y lógica de validación de la API REST.
+- **Diseñador UI/UX y Desarrollador Frontend (`ROL-04`):** Alinea las pantallas, formularios, flujos de agendamiento y mensajes de retroalimentación con las vistas del mapa de navegación (`frontend/sistemap-vistass.md`).
+- **Líder de Proyecto y QA (`ROL-01`):** Proporciona criterios de aceptación objetivos para la Matriz de Casos de Prueba de Verificación y Validación (V&V) en las Semanas 13 a 16.
+
+## Alcance del MVP y Exclusiones Explícitas
+
+El prototipo funcional web (**Mínimo Producto Viable — MVP**) cubre estrictamente **cuatro pilares técnicos** ejecutables en el horizonte de 8 semanas:
+
+1. **Pilar 1 — Gestión de Usuarios y Roles:** Registro de estudiantes, autenticación con credenciales propias del sistema y control de acceso basado en dos perfiles (`Usuario/Estudiante` y `Administrador/Gestor`).
+2. **Pilar 2 — Catálogos, Horarios y Cupos:** Mantenimiento (CRUD) de asignaturas, ayudantes habilitados y sesiones/franjas horarias con fecha, hora de inicio/fin, modalidad (`Presencial` o `Virtual`), ubicación o enlace y cupo máximo.
+3. **Pilar 3 — Inscripciones, Citas y Validaciones Automáticas:** Solicitud y agendamiento de cupos por parte de los estudiantes, gestión de aprobación/rechazo por parte del gestor, y validación automática de cruce de horarios, no duplicidad y control estricto de aforo máximo.
+4. **Pilar 4 — Historial, Asistencia y Reportes:** Seguimiento del ciclo de vida de cada inscripción mediante los estados oficiales (`Pendiente`, `Aprobada`, `Finalizada`, `Cancelada`), registro binario de asistencia (`Presente`/`Ausente`) y generación de reporte resumen de uso.
+
+**Exclusiones explícitas (fuera del alcance del MVP):**
+
+- No incluye integración con sistemas institucionales externos (SAE, Moodle o Directorio Activo / SSO EPN).
+- No gestiona contratación, pagos, nómina ni evaluación docente de los ayudantes.
+- No incorpora salas de videollamada propias, chat sincrónico ni mensajería automatizada por WhatsApp o SMS.
+- No contempla aplicación móvil nativa (exclusivamente aplicación web responsiva).
+
+## Definiciones, Acrónimos y Convenciones
+
+- **Ayudantía / Sesión:** Espacio académico programado para una asignatura específica por un ayudante en una fecha y franja horaria `[hora_inicio, hora_fin)` con un aforo máximo determinado.
+- **Inscripción / Cita:** Registro formal mediante el cual un estudiante reserva o agenda un cupo en una sesión de ayudantía y atraviesa un ciclo de estados controlado.
+- **Acrónimos:** `SRS` (*Software Requirements Specification*), `MVP` (*Minimum Viable Product*), `RF` (Requerimiento Funcional), `RNF` (Requerimiento No Funcional), `RN` (Regla de Negocio), `CU` (Caso de Uso), `RBAC` (*Role-Based Access Control*), `3FN` (Tercera Forma Normal), `V&V` (Verificación y Validación).
+
+# Descripción General y Actores del Sistema
+
+## Perspectiva del Producto
+
+**SGA-EPN** opera como una aplicación web monolítica en capas bajo el patrón **Modelo–Vista–Controlador (MVC)**:
+
+- **Capa de Presentación (`/frontend`):** Interfaz web responsiva en `HTML5`, `CSS3` y `JavaScript` que consume la API mediante peticiones `fetch` JSON, con vistas diferenciadas para Estudiante y Administrador/Gestor.
+- **Capa de Lógica y Control (`/backend`):** API REST en `Node.js` (`>= 24`) y `Express 5`, organizada en `routes`, `controllers`, `services` (reglas de negocio) y `models`.
+- **Capa de Persistencia:** Base de datos relacional en **PostgreSQL 18** normalizada en 3FN, responsable de garantizar integridad referencial, unicidad parcial de inscripciones activas y control concurrente de cupos mediante transacciones.
+
+## Actores Principales del Sistema (Modelo UML y Mapeo Operativo)
+
+De acuerdo con el Acta de Constitución (`docs/semana-09/AvanceSemana9_Grupo4.qmd`) y el mapa de vistas del frontend, el sistema modela **dos actores principales en UML**, manteniendo correspondencia directa con los tres roles operativos reales del campus:
+
+| Actor UML en el SRS | Perfil Técnico MVP | Actores Operativos del Campus | Responsabilidades y Acciones Principales |
+| :--- | :--- | :--- | :--- |
+| **Estudiante** | `Usuario / Estudiante` | Estudiante de la FIS / EPN | Crear cuenta propia, iniciar sesión, consultar y filtrar el catálogo de ayudantías, solicitar inscripción o agendar citas en sesiones disponibles, cancelar inscripciones activas y revisar su historial de estados y asistencias. |
+| **Administrador/Gestor** | `Administrador / Gestor` | **Ayudante de Cátedra / Par** y **Coordinación / Administrador** | Iniciar sesión, administrar el catálogo maestro de asignaturas y ayudantes, crear/editar sesiones y franjas horarias sin traslapes, aprobar o rechazar solicitudes de inscripción, registrar asistencia por sesión y consultar reportes resumen. |
+
+: Caracterización de actores UML del sistema SGA-EPN {#tbl-actores-uml tbl-colwidths="[18,17,22,43]"}
+
+> *Nota de alcance operativo:* En el MVP, tanto el Ayudante de Cátedra/Par como el Coordinador comparten credenciales bajo el perfil `Administrador/Gestor` para mantener la simplicidad del control de acceso en 8 semanas sin comprometer las reglas de negocio sobre sesiones, aprobaciones y asistencia.
+
+## Restricciones Generales de Diseño y Operación
+
+- **Restricción temporal y de equipo:** Implementación íntegra entre las Semanas 12 y 15 por 4 integrantes (`5 h/semana` cada uno) bajo flujo GitFlow simplificado.
+- **Restricción de concurrencia:** El registro de inscripciones debe impedir condiciones de carrera (*race conditions*) cuando múltiples estudiantes solicitan simultáneamente el último cupo disponible (`RSK-NEG-01`).
+- **Restricción de portabilidad:** Accesible desde navegadores web modernos en escritorio, tableta y teléfono móvil sin instalación de software cliente adicional.
+
+# Reglas de Negocio Críticas (`RN`)
+
+Las siguientes reglas de negocio gobiernan de forma transversal la lógica del backend (`services`) y las restricciones físicas de la base de datos (`PostgreSQL 18`):
+
+| ID | Nombre de la Regla | Definición Formal y Criterio de Cumplimiento |
+| :--- | :--- | :--- |
+| **RN-01** | **Ciclo de vida oficial de estados** | Toda inscripción inicia obligatoriamente en estado `Pendiente`. Solo son válidas las transiciones: `Pendiente -> Aprobada`, `Pendiente -> Cancelada`, `Aprobada -> Cancelada` y `Aprobada -> Finalizada`. Los estados `Finalizada` y `Cancelada` son terminales. |
+| **RN-02** | **Estados activos y liberación de cupo** | Se consideran **estados activos** únicamente `Pendiente` y `Aprobada`. Toda inscripción en estado `Cancelada` libera inmediatamente su cupo en la sesión y deja de computar para cruces horarios y duplicidad, permitiendo al estudiante volver a inscribirse o reagendar. |
+| **RN-03** | **No cruce de horarios (Estudiante)** | Un estudiante no puede registrar ni mantener dos inscripciones activas (`Pendiente` o `Aprobada`) en la misma fecha cuyos intervalos horarios se solapen: `hora_inicio_A < hora_fin_B AND hora_inicio_B < hora_fin_A`. Las sesiones contiguas (`hora_fin_A == hora_inicio_B`) son válidas y permitidas. |
+| **RN-04** | **No cruce de horarios (Ayudante)** | Un ayudante no puede registrar dos sesiones activas en la misma fecha cuyos intervalos horarios cumplan la condición de solapamiento `hora_inicio_A < hora_fin_B AND hora_inicio_B < hora_fin_A`. |
+| **RN-05** | **No duplicidad activa** | Un mismo estudiante no puede poseer más de una inscripción activa (`Pendiente` o `Aprobada`) para la misma sesión de ayudantía. Esta regla debe imponerse en el servicio y respaldarse mediante un índice `UNIQUE` parcial en PostgreSQL 18 (`WHERE estado IN ('Pendiente', 'Aprobada')`). |
+| **RN-06** | **Control estricto de aforo máximo** | La cantidad de inscripciones activas (`Pendiente` + `Aprobada`) de una sesión nunca podrá superar su `cupo_maximo` (`cupos_ocupados <= cupo_maximo`). La verificación e inserción deben ejecutarse dentro de una transacción SQL con bloqueo pesimista (`SELECT ... FOR UPDATE` sobre la sesión) y restricción `CHECK` en BD; ante falta de cupo se responde HTTP `409 Conflict`. |
+| **RN-07** | **Asistencia exclusiva sobre inscripciones aprobadas** | El registro de asistencia (`Presente` o `Ausente`) solo puede aplicarse a inscripciones en estado `Aprobada` pertenecientes a la sesión evaluada. Al registrar la asistencia de una inscripción, su estado transiciona a `Finalizada`. |
+
+: Catálogo de reglas de negocio obligatorias del MVP {#tbl-reglas-negocio tbl-colwidths="[9,23,68]"}
+
+# Requerimientos Funcionales (`RF`)
+
+Los requerimientos funcionales se organizan según los **cuatro pilares técnicos del MVP**, asignando prioridad `Alta` (imprescindible para el núcleo del MVP) o `Media` (complemento operativo dentro del MVP).
+
+## Pilar 1: Gestión de Usuarios y Roles
+
+| ID | Requerimiento Funcional | Prioridad | Descripción Detallada |
+| :--- | :--- | :---: | :--- |
+| **RF-01** | **Auto-registro de Estudiantes** | Alta | El sistema debe permitir que un visitante cree una cuenta con el rol fijo `Estudiante`, ingresando nombre completo, correo electrónico con formato válido (se recomienda dominio `@epn.edu.ec`) y contraseña con longitud mínima de 8 caracteres. El correo debe ser único en el sistema. |
+| **RF-02** | **Inicio y cierre de sesión** | Alta | El sistema debe autenticar usuarios registrados mediante correo y contraseña verificada por hash seguro, emitiendo una sesión o token válido (JWT/HTTP) y redirigiendo automáticamente a la vista inicial correspondiente a su rol (`catalogo.html` o `gestion-ayudantias.html`), además de permitir cerrar sesión. |
+| **RF-03** | **Control de acceso por rol (RBAC)** | Alta | El sistema debe validar el rol autenticado en cada petición protegida de la API REST y en la navegación de vistas, impidiendo que un `Estudiante` ejecute operaciones de `Administrador/Gestor` (retornando HTTP `403 Forbidden`) y viceversa. |
+| **RF-04** | **Gestión de cuentas Administrador/Gestor** | Media | Las cuentas con perfil `Administrador/Gestor` no pueden auto-registrarse desde el formulario público; deben existir mediante precarga inicial (*seed* de BD) o ser creadas únicamente por un `Administrador/Gestor` ya autenticado. |
+
+: Requerimientos funcionales del Pilar 1 — Usuarios y Roles {#tbl-rf-pilar1 tbl-colwidths="[9,23,10,58]"}
+
+## Pilar 2: Catálogos, Horarios y Cupos
+
+| ID | Requerimiento Funcional | Prioridad | Descripción Detallada |
+| :--- | :--- | :---: | :--- |
+| **RF-05** | **Mantenimiento (CRUD) de asignaturas** | Alta | El `Administrador/Gestor` debe poder crear, listar, editar y desactivar/eliminar asignaturas de la FIS, especificando al menos código único de materia, nombre de la asignatura y estado (activa/inactiva). |
+| **RF-06** | **Mantenimiento (CRUD) de ayudantes** | Alta | El `Administrador/Gestor` debe poder registrar, consultar, actualizar y deshabilitar ayudantes de cátedra o pares (nombre completo, correo de contacto, tipo `Cátedra`/`Par` y asignaturas habilitadas). |
+| **RF-07** | **Mantenimiento (CRUD) de sesiones y franjas horarias** | Alta | El `Administrador/Gestor` debe poder crear, modificar, listar y cancelar/eliminar sesiones de ayudantía asociadas a una asignatura y a un ayudante, definiendo: `fecha`, `hora_inicio`, `hora_fin` (con `hora_fin > hora_inicio`), `modalidad` (`Presencial` o `Virtual`), `ubicacion_o_enlace` (aula o URL de reunión) y `cupo_maximo` (`>= 1`). Al editar el `cupo_maximo`, no puede reducirse por debajo del número actual de inscripciones activas. |
+| **RF-08** | **Consulta y filtrado de catálogo de sesiones** | Alta | El `Estudiante` debe poder visualizar el listado de sesiones disponibles con su asignatura, ayudante, fecha, horario, modalidad y cupos restantes (`cupo_maximo - cupos_ocupados`), pudiendo filtrar al menos por asignatura, fecha, modalidad y disponibilidad de cupos. |
+
+: Requerimientos funcionales del Pilar 2 — Catálogos, Horarios y Cupos {#tbl-rf-pilar2 tbl-colwidths="[9,23,10,58]"}
+
+## Pilar 3: Inscripciones, Agendamiento y Validaciones Automáticas
+
+| ID | Requerimiento Funcional | Prioridad | Descripción Detallada |
+| :--- | :--- | :---: | :--- |
+| **RF-09** | **Solicitud de inscripción / agendamiento de cita** | Alta | El `Estudiante` debe poder solicitar su inscripción (agendar un cupo/cita) en una sesión desde el detalle de la ayudantía. Si supera las validaciones automáticas, la inscripción se persiste en estado inicial `Pendiente` y descuenta un cupo disponible según `RN-02`. |
+| **RF-10** | **Validación automática de cruce horario** | Alta | Antes de registrar una inscripción (`RF-09`) o crear/modificar una sesión (`RF-07`), el backend debe comprobar automáticamente la ausencia de traslapes horarios conforme a `RN-03` (para el estudiante) y `RN-04` (para el ayudante), rechazando la operación con HTTP `409 Conflict` y un mensaje descriptivo de la sesión en conflicto. |
+| **RF-11** | **Validación automática de no duplicidad** | Alta | Al procesar una solicitud de inscripción, el sistema debe verificar conforme a `RN-05` que el estudiante no tenga ya una inscripción activa (`Pendiente` o `Aprobada`) en la misma sesión, rechazando el intento duplicado con HTTP `409 Conflict`. |
+| **RF-12** | **Validación transaccional de aforo máximo** | Alta | Al registrar una inscripción, el sistema debe verificar en transacción bloqueante (`SELECT ... FOR UPDATE`, `RN-06`) que existan cupos disponibles (`cupos_ocupados < cupo_maximo`). Si la sesión está llena, debe rechazar la solicitud con HTTP `409 Conflict` sin alterar la ocupación. |
+| **RF-13** | **Aprobación o rechazo de solicitudes** | Alta | El `Administrador/Gestor` debe poder revisar las inscripciones en estado `Pendiente` de cada sesión y aprobarlas (`Pendiente -> Aprobada`) o rechazarlas (`Pendiente -> Cancelada`), registrando opcionalmente un motivo breve y liberando el cupo en caso de rechazo. |
+| **RF-14** | **Cancelación de inscripción por el Estudiante** | Alta | El `Estudiante` debe poder cancelar cualquiera de sus inscripciones que se encuentre en estado `Pendiente` o `Aprobada` antes de ejecutada la sesión (`-> Cancelada`), liberando el cupo inmediatamente conforme a `RN-02`. |
+
+: Requerimientos funcionales del Pilar 3 — Inscripciones y Validaciones {#tbl-rf-pilar3 tbl-colwidths="[9,23,10,58]"}
+
+## Pilar 4: Historial, Asistencia y Reportes
+
+| ID | Requerimiento Funcional | Prioridad | Descripción Detallada |
+| :--- | :--- | :---: | :--- |
+| **RF-15** | **Consulta de historial y detalle de inscripciones** | Alta | El `Estudiante` debe poder consultar su historial completo de inscripciones y citas, visualizando asignatura, ayudante, fecha, franja horaria, modalidad/ubicación, estado actual (`Pendiente`, `Aprobada`, `Finalizada`, `Cancelada`) y estado de asistencia cuando aplique. |
+| **RF-16** | **Registro de asistencia por sesión** | Alta | El `Administrador/Gestor` debe poder visualizar la nómina de estudiantes con inscripción `Aprobada` en una sesión y marcar la asistencia binaria (`Presente` o `Ausente`) de cada participante. |
+| **RF-17** | **Finalización de inscripciones asistidas** | Alta | Al guardar el registro de asistencia de una sesión (`RF-16`), el sistema debe actualizar automáticamente las inscripciones evaluadas desde `Aprobada` hacia el estado `Finalizada` (`RN-07`). |
+| **RF-18** | **Generación y consulta de reporte resumen** | Media | El `Administrador/Gestor` debe poder consultar un reporte consolidado (con filtro opcional por asignatura o rango de fechas) que muestre: total de sesiones programadas/dictadas, distribución de inscripciones por estado, porcentaje de ocupación de cupos y tasa global de asistencia (`Presentes / Total evaluados`). |
+
+: Requerimientos funcionales del Pilar 4 — Historial, Asistencia y Reportes {#tbl-rf-pilar4 tbl-colwidths="[9,23,10,58]"}
+
+# Requerimientos No Funcionales (`RNF`)
+
+Los requerimientos no funcionales se especifican con criterios medibles de verificación alineados a **ISO/IEC 25010** y a los riesgos identificados en `docs/semana-11/MatrizRiesgos_Grupo4.qmd`:
+
+| ID | Categoría | Requerimiento No Funcional | Criterio de Verificación |
+| :--- | :--- | :--- | :--- |
+| **RNF-01** | **Seguridad** | Las contraseñas de usuario deben almacenarse exclusivamente mediante un algoritmo de *hashing* criptográfico unidireccional con sal (`bcrypt` o `scrypt`), nunca en texto plano. | Inspección de código del modelo/servicio de auth y consulta directa en tabla de usuarios en PostgreSQL. |
+| **RNF-02** | **Seguridad** | Todas las consultas a PostgreSQL 18 deben usar sentencias parametrizadas con el driver `pg`, y las credenciales de BD/JWT deben residir en variables de entorno (`.env` excluido en `.gitignore`). | Revisión estática de repositorios/modelos (cero concatenación SQL) y validación de `.gitignore`. |
+| **RNF-03** | **Confiabilidad e Integridad** | El esquema relacional en PostgreSQL 18 debe estar normalizado en **3FN**, imponiendo integridad referencial (`FOREIGN KEY`), restricciones de dominio (`CHECK`) para estados, horarios y `cupo_maximo`, e índice `UNIQUE` parcial para duplicidad. | Ejecución limpia de `schema.sql` y pruebas negativas de inserción directa en BD. |
+| **RNF-04** | **Concurrencia** | El motor de inscripciones debe soportar peticiones simultáneas al último cupo disponible garantizando cero sobrecupos mediante transacciones SQL con bloqueo pesimista (`SELECT ... FOR UPDATE`). | Prueba automatizada de concurrencia (dos o más peticiones paralelas sobre una sesión con `1` cupo restante): exactamente 1 retorna HTTP `201` y las demás HTTP `409`. |
+| **RNF-05** | **Rendimiento** | El 95% de las peticiones a los endpoints principales de catálogo, validaciones e inscripciones debe responder en un tiempo $\le 500\text{ ms}$ en entorno local/demostración bajo carga académica de prueba ($\ge 20$ solicitudes concurrentes). | Medición de tiempos de respuesta en Postman / pruebas de integración de Semana 15–16. |
+| **RNF-06** | **Usabilidad** | Los mensajes de error ante fallos de validación (cruce horario, duplicidad, sin cupo, credenciales inválidas) deben presentarse al usuario en español claro, indicando la causa específica sin exponer trazas internas del servidor. | Evaluación heurística de usabilidad (Semana 14) y pruebas de flujo en frontend. |
+| **RNF-07** | **Compatibilidad / Responsividad** | La interfaz web en `HTML5/CSS3/JS` debe adaptarse sin desbordamiento horizontal a escritorio (`>= 1024px`), tableta (`768px`) y móvil (`360px`), siendo funcional en Chrome, Firefox y Edge actualizados. | Inspección responsiva en DevTools sobre todas las vistas definidas en `sistemap-vistass.md`. |
+| **RNF-08** | **Mantenibilidad** | El backend debe respetar estrictamente la separación en capas MVC (`routes`, `controllers`, `services`, `models`, `config`) para aislar reglas de negocio de la capa HTTP y de acceso a datos. | Revisión de código en Pull Requests por `ROL-01` y `ROL-02`. |
+| **RNF-09** | **Disponibilidad y Manejo de Errores** | El servidor debe exponer los endpoints de diagnóstico `/api/health` y `/api/health/db` y capturar errores asíncronos en Express 5 devolviendo respuestas JSON uniformes (`400`, `401`, `403`, `404`, `409`, `500`). | Pruebas de endpoints de salud y manejo global de excepciones sin caída del proceso Node.js. |
+| **RNF-10** | **Trazabilidad** | Todo requerimiento `RF`/`RNF` debe mantener trazabilidad bidireccional hacia al menos un Caso de Uso (`CU`), un Issue/PR en GitHub y un Caso de Prueba en la Matriz V&V de QA. | Auditoría documental de la matriz de trazabilidad previa a Semana 16. |
+
+: Catálogo de requerimientos no funcionales del sistema SGA-EPN {#tbl-rnf tbl-colwidths="[9,18,43,30]"}
+
+# Modelado UML y Especificación de Casos de Uso
+
+## Diagrama General de Casos de Uso UML
+
+El siguiente diagrama vectorial UML sintetiza las interacciones de los dos actores principales (**Estudiante** y **Administrador/Gestor**) con los casos de uso del sistema **SGA-EPN**, agrupados por los cuatro pilares del MVP e incorporando las relaciones de inclusión (`<<include>>`) y extensión (`<<extend>>`).
+
+```{=latex}
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\sffamily\small,
+  usecase/.style={
+    ellipse, draw=black!80, fill=blue!5, thick,
+    align=center, minimum width=3.9cm, minimum height=1.05cm,
+    inner sep=2pt
+  },
+  subcase/.style={
+    ellipse, draw=black!75, dashed, fill=yellow!10, thick,
+    align=center, minimum width=3.6cm, minimum height=0.95cm,
+    inner sep=2pt
+  },
+  pilarbox/.style={
+    draw=black!35, rounded corners=4pt, dashed, inner sep=8pt
+  },
+  relinc/.style={
+    ->, >=Stealth, dashed, thick, draw=black!75
+  },
+  assoc/.style={
+    -, thick, draw=black!80
+  }
+]
+
+% Macro para actor UML stickman
+\newcommand{\umlactor}[3]{%
+  \begin{scope}[shift={(#1)}]
+    \draw[thick] (0,0.55) circle (0.22);
+    \draw[thick] (0,0.33) -- (0,-0.22);
+    \draw[thick] (-0.32,0.12) -- (0.32,0.12);
+    \draw[thick] (0,-0.22) -- (-0.26,-0.68);
+    \draw[thick] (0,-0.22) -- (0.26,-0.68);
+    \node[below=0.75cm, align=center, font=\sffamily\bfseries\small] (#2) at (0,0) {#3};
+  \end{scope}
+}
+
+% Casos de uso dentro del sistema (centro)
+% Pilar 1: Usuarios y Roles
+\node[usecase] (cu01) at (0, 9.0) {CU-01: Registrarse\\como Estudiante};
+\node[usecase] (cu02) at (0, 7.4) {CU-02: Iniciar Sesi\'on\\y Validar Rol};
+
+% Pilar 2: Catalogos y Horarios
+\node[usecase] (cu05) at (-2.2, 4.7) {CU-05: Consultar Cat\'alogo\\y Horarios};
+\node[usecase] (cu03) at (2.4, 4.9) {CU-03: Gestionar Asignaturas\\y Ayudantes};
+\node[usecase] (cu04) at (2.4, 3.3) {CU-04: Gestionar Sesiones,\\Horarios y Cupos};
+
+% Pilar 3: Inscripciones y Validaciones
+\node[usecase] (cu06) at (-2.9, 1.0) {CU-06: Solicitar Inscripci\'on\\/ Agendar Cita};
+\node[subcase] (val)  at (1.1, -0.3) {Validar Cruce, Duplicidad\\y Aforo M\'aximo};
+\node[usecase] (cu08) at (-2.9, -1.6) {CU-08: Cancelar\\Inscripci\'on Activa};
+\node[usecase] (cu07) at (2.8, -2.3) {CU-07: Aprobar o Rechazar\\Solicitud};
+
+% Pilar 4: Historial, Asistencia y Reportes
+\node[usecase] (cu09) at (-2.7, -4.8) {CU-09: Consultar Historial\\y Detalle};
+\node[usecase] (cu10) at (2.6, -4.5) {CU-10: Registrar Asistencia\\y Finalizar Sesi\'on};
+\node[usecase] (cu11) at (2.6, -6.2) {CU-11: Consultar Reporte\\Resumen de Uso};
+
+% Agrupadores de pilares (fondo)
+\begin{scope}[on background layer]
+  \node[pilarbox, fit=(cu01)(cu02), label={[font=\sffamily\scriptsize\bfseries, text=black!65]above:Pilar 1: Usuarios y Roles}] (p1) {};
+  \node[pilarbox, fit=(cu05)(cu03)(cu04), label={[font=\sffamily\scriptsize\bfseries, text=black!65]above:Pilar 2: Cat\'alogos, Horarios y Cupos}] (p2) {};
+  \node[pilarbox, fit=(cu06)(val)(cu08)(cu07), label={[font=\sffamily\scriptsize\bfseries, text=black!65]above:Pilar 3: Inscripciones y Validaciones}] (p3) {};
+  \node[pilarbox, fit=(cu09)(cu10)(cu11), label={[font=\sffamily\scriptsize\bfseries, text=black!65]below:Pilar 4: Historial, Asistencia y Reportes}] (p4) {};
+  % Frontera del sistema
+  \node[draw=black!85, very thick, rounded corners=6pt, inner sep=20pt,
+        fit=(p1)(p2)(p3)(p4),
+        label={[font=\sffamily\large\bfseries]above:Sistema SGA-EPN (L\'imite del MVP)}] (sys) {};
+\end{scope}
+
+% Actores fuera de la frontera
+\umlactor{-7.9, 2.7}{est}{Estudiante\\(Usuario)}
+\umlactor{8.1, 2.5}{gest}{Administrador /\\Gestor}
+
+% Relaciones Estudiante
+\draw[assoc] (-7.2, 3.3) -- (cu01.west);
+\draw[assoc] (-7.2, 3.1) -- (cu02.west);
+\draw[assoc] (-7.2, 2.9) -- (cu05.west);
+\draw[assoc] (-7.2, 2.6) -- (cu06.west);
+\draw[assoc] (-7.2, 2.2) -- (cu08.west);
+\draw[assoc] (-7.2, 1.9) -- (cu09.west);
+
+% Relaciones Administrador/Gestor
+\draw[assoc] (7.3, 3.1) -- (cu02.east);
+\draw[assoc] (7.3, 2.9) -- (cu03.east);
+\draw[assoc] (7.3, 2.6) -- (cu04.east);
+\draw[assoc] (7.3, 2.2) -- (cu07.east);
+\draw[assoc] (7.3, 1.9) -- (cu10.east);
+\draw[assoc] (7.3, 1.6) -- (cu11.east);
+
+% Relaciones UML include / extend
+\draw[relinc] (cu06.east) -- node[above, sloped, font=\sffamily\scriptsize] {$\ll$include$\gg$} (val.north west);
+\draw[relinc] (cu04.south west) -- node[right, font=\sffamily\scriptsize] {$\ll$include$\gg$} (val.north);
+\draw[relinc] (cu06.north) -- node[left, font=\sffamily\scriptsize] {$\ll$extend$\gg$} (cu05.south);
+
+\end{tikzpicture}%
+}
+\caption{Diagrama General de Casos de Uso UML del sistema SGA-EPN.}
+\label{fig-uml-casos-uso}
+\end{figure}
+```
+
+## Diagrama de Estados UML de una Inscripción / Cita
+
+El ciclo de vida de cada inscripción o cita agendada sigue estrictamente las transiciones definidas en `RN-01`, `RN-02` y `RN-07`:
+
+```{=latex}
+\begin{figure}[htbp]
+\centering
+\resizebox{0.92\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\sffamily\small,
+  state/.style={
+    rectangle, rounded corners=6pt, draw=black!80, fill=blue!6, thick,
+    minimum width=3.1cm, minimum height=1.1cm, align=center
+  },
+  term/.style={
+    rectangle, rounded corners=6pt, draw=black!80, fill=gray!12, thick,
+    minimum width=3.1cm, minimum height=1.1cm, align=center
+  },
+  init/.style={circle, fill=black, inner sep=3.5pt},
+  final/.style={circle, draw=black, thick, inner sep=4.5pt, path picture={\fill (path picture bounding box.center) circle (2.5pt);}},
+  trans/.style={->, >=Stealth, thick}
+]
+
+\node[init] (start) at (0, 2.4) {};
+\node[state] (pend) at (3.9, 2.4) {\textbf{Pendiente}\\{\scriptsize (Cupo reservado)}};
+\node[state] (aprob) at (9.7, 2.4) {\textbf{Aprobada}\\{\scriptsize (Confirmada para sesi\'on)}};
+\node[term] (fin) at (15.5, 2.4) {\textbf{Finalizada}\\{\scriptsize (Asistencia registrada)}};
+\node[term] (canc) at (6.8, -1.0) {\textbf{Cancelada}\\{\scriptsize (Cupo liberado)}};
+\node[final] (endf) at (18.1, 2.4) {};
+\node[final] (endc) at (6.8, -2.8) {};
+
+\draw[trans] (start) -- node[above=3pt, align=center, font=\sffamily\scriptsize] {Solicita cupo\\{[v\'alido]}} (pend);
+\draw[trans] (pend) -- node[above=3pt, align=center, font=\sffamily\scriptsize] {Gestor aprueba\\(CU-07)} (aprob);
+\draw[trans] (aprob) -- node[above=3pt, align=center, font=\sffamily\scriptsize] {Registra asistencia\\(CU-10)} (fin);
+\draw[trans] (fin) -- (endf);
+
+\draw[trans] (pend.south) -- node[left=2pt, pos=0.45, align=right, font=\sffamily\scriptsize] {Estudiante cancela (CU-08)\\o Gestor rechaza (CU-07)} (canc.north west);
+\draw[trans] (aprob.south) -- node[right=2pt, pos=0.45, align=left, font=\sffamily\scriptsize] {Estudiante cancela\\antes de sesi\'on (CU-08)} (canc.north east);
+\draw[trans] (canc) -- (endc);
+
+\end{tikzpicture}%
+}
+\caption{Diagrama de Máquina de Estados UML para el ciclo de vida de una inscripción/cita.}
+\label{fig-uml-estados}
+\end{figure}
+```
+
+## Especificación Detallada de Casos de Uso (`CU-01` a `CU-11`)
+
+### CU-01: Registrarse como Estudiante
+
+| Campo | Especificación |
+| :--- | :--- |
+| **Actor Principal** | Visitante / `Estudiante` (sin sesión iniciada) |
+| **Pilar / Requerimientos** | Pilar 1 — `RF-01`, `RNF-01`, `RNF-02` |
+| **Precondiciones** | El usuario accede a `registro.html` y no posee una cuenta registrada con el correo ingresado. |
+| **Postcondiciones** | Se crea una cuenta activa con rol `Estudiante` y contraseña cifrada con hash seguro en PostgreSQL 18. |
+
+**Flujo Normal:**
+
+1. El usuario abre la vista de registro (`registro.html`).
+2. Ingresa nombre completo, correo electrónico y contraseña (mínimo 8 caracteres) y confirma el envío.
+3. El frontend valida formato básico de campos y envía `POST /api/auth/register`.
+4. El backend verifica que el correo no esté duplicado, aplica hash criptográfico a la contraseña y almacena al usuario con rol fijo `Estudiante`.
+5. El sistema retorna HTTP `201 Created`, informa registro exitoso y redirige a `login.html`.
+
+**Flujos Alternos / Excepciones:**
+
+- **FA-01 (Correo ya registrado):** Si el correo ya existe en BD, la API retorna HTTP `409 Conflict` y la vista muestra *"El correo ingresado ya se encuentra registrado"*.
+- **FA-02 (Datos inválidos):** Si el formato del correo es incorrecto o la contraseña tiene menos de 8 caracteres, la API retorna HTTP `400 Bad Request` detallando el campo a corregir.
+
+### CU-02: Iniciar Sesión y Validar Rol
+
+| Campo | Especificación |
+| :--- | :--- |
+| **Actor Principal** | `Estudiante` o `Administrador/Gestor` |
+| **Pilar / Requerimientos** | Pilar 1 — `RF-02`, `RF-03`, `RNF-01` |
+| **Precondiciones** | El usuario cuenta con credenciales registradas previamente (`Estudiante` o `Administrador/Gestor` precargado). |
+| **Postcondiciones** | El sistema autentica al usuario, emite su token/sesión con rol asociado y lo redirige a su vista principal. |
+
+**Flujo Normal:**
+
+1. El usuario accede a `login.html`, ingresa correo electrónico y contraseña, y presiona *Iniciar sesión*.
+2. El sistema envía `POST /api/auth/login`.
+3. El backend busca el correo, verifica la contraseña contra el hash almacenado y genera el token/sesión indicando el rol.
+4. Según el rol devuelto: redirige a `catalogo.html` (`Estudiante`) o a `gestion-ayudantias.html` (`Administrador/Gestor`).
+
+**Flujos Alternos / Excepciones:**
+
+- **FA-01 (Credenciales incorrectas):** Si el correo no existe o la contraseña no coincide, retorna HTTP `401 Unauthorized` con el mensaje genérico *"Correo o contraseña incorrectos"*.
+- **FA-02 (Acceso no autorizado a ruta protegida):** Si un token expira o un rol intenta acceder a un recurso ajeno, retorna HTTP `401` / `403` y redirige al login.
+
+### CU-03: Gestionar Catálogo de Asignaturas y Ayudantes
+
+| Campo | Especificación |
+| :--- | :--- |
+| **Actor Principal** | `Administrador/Gestor` |
+| **Pilar / Requerimientos** | Pilar 2 — `RF-04`, `RF-05`, `RF-06`, `RF-03` |
+| **Precondiciones** | El usuario ha iniciado sesión con rol `Administrador/Gestor`. |
+| **Postcondiciones** | El catálogo de asignaturas y/o ayudantes queda actualizado en PostgreSQL 18 para la programación de sesiones. |
+
+**Flujo Normal:**
+
+1. El `Administrador/Gestor` accede a la sección de catálogos dentro de `gestion-ayudantias.html`.
+2. Selecciona crear, editar o desactivar una **asignatura** (código, nombre, estado) o un **ayudante** (nombre, correo, tipo `Cátedra`/`Par`, asignaturas asociadas).
+3. Completa el formulario y envía la petición a la API REST.
+4. El backend valida los datos obligatorios, verifica unicidad de código de asignatura/correo y persiste el cambio en BD.
+5. La interfaz actualiza el listado y muestra confirmación de guardado.
+
+**Flujos Alternos / Excepciones:**
+
+- **FA-01 (Código o correo duplicado):** Retorna HTTP `409 Conflict` indicando que la asignatura o el ayudante ya existen.
+- **FA-02 (Desactivación con sesiones activas):** Si una asignatura o ayudante posee sesiones futuras con inscripciones activas, el sistema impide su eliminación física y permite únicamente desactivación lógica o solicita cancelar sesiones primero.
+
+### CU-04: Gestionar Sesiones, Horarios y Cupos
+
+| Campo | Especificación |
+| :--- | :--- |
+| **Actor Principal** | `Administrador/Gestor` |
+| **Pilar / Requerimientos** | Pilar 2 y Pilar 3 — `RF-07`, `RF-10`, `RN-04`, `RN-06` |
+| **Precondiciones** | Sesión iniciada como `Administrador/Gestor`; existen asignaturas y ayudantes activos en el catálogo. |
+| **Postcondiciones** | Se crea, actualiza o cancela una sesión de ayudantía validada sin solapamiento horario para el ayudante. |
+
+**Flujo Normal:**
+
+1. El `Administrador/Gestor` accede a `gestion-ayudantias.html` y selecciona *Nueva Sesión* (o *Editar* sobre una existente).
+2. Selecciona asignatura, ayudante, `fecha`, `hora_inicio`, `hora_fin`, `modalidad` (`Presencial`/`Virtual`), `ubicacion_o_enlace` y `cupo_maximo`.
+3. El backend valida que `hora_fin > hora_inicio`, `cupo_maximo >= 1` y ejecuta la validación automática de cruce horario del ayudante (`RN-04`).
+4. Si no hay traslapes, guarda la sesión en BD y la deja visible en el catálogo (`catalogo.html`).
+
+**Flujos Alternos / Excepciones:**
+
+- **FA-01 (Cruce de horario del ayudante):** Si el ayudante ya tiene una sesión que se solapa (`inicio_A < fin_B AND inicio_B < fin_A`) en la misma fecha, retorna HTTP `409 Conflict` indicando la franja en conflicto (`RN-04`).
+- **FA-02 (Reducción inválida de cupo):** Al editar una sesión, si el nuevo `cupo_maximo` es menor que las inscripciones activas (`Pendiente` + `Aprobada`), el sistema rechaza la edición con HTTP `400 Bad Request`.
+
+### CU-05: Consultar Catálogo y Horarios Disponibles
+
+| Campo | Especificación |
+| :--- | :--- |
+| **Actor Principal** | `Estudiante` |
+| **Pilar / Requerimientos** | Pilar 2 — `RF-08` |
+| **Precondiciones** | El usuario ha iniciado sesión como `Estudiante`. |
+| **Postcondiciones** | El estudiante visualiza las sesiones vigentes con sus cupos disponibles y puede acceder al detalle (`detalle-ayudantia.html`). |
+
+**Flujo Normal:**
+
+1. El `Estudiante` ingresa a `catalogo.html`.
+2. El sistema consulta los endpoints de sesiones activas y muestra tarjetas/filas con asignatura, ayudante, fecha, franja horaria, modalidad y cupos disponibles (`cupo_maximo - cupos_ocupados`).
+3. Opcionalmente, el estudiante aplica filtros por asignatura, fecha, modalidad o sesiones con cupo disponible.
+4. Al seleccionar una sesión, el sistema abre `detalle-ayudantia.html` mostrando la ubicación o enlace y la acción *Solicitar inscripción / Agendar cita* (extensión hacia `CU-06`).
+
+**Flujos Alternos / Excepciones:**
+
+- **FA-01 (Sin resultados):** Si ningún registro coincide con los filtros aplicados, la vista muestra *"No se encontraron sesiones de ayudantía disponibles para los criterios seleccionados"*.
+
+### CU-06: Solicitar Inscripción / Agendar Cita de Ayudantía
+
+| Campo | Especificación |
+| :--- | :--- |
+| **Actor Principal** | `Estudiante` |
+| **Pilar / Requerimientos** | Pilar 3 — `RF-09`, `RF-10`, `RF-11`, `RF-12`, `RN-01`, `RN-02`, `RN-03`, `RN-05`, `RN-06`, `RNF-04` |
+| **Precondiciones** | El `Estudiante` está autenticado y visualiza una sesión vigente en `detalle-ayudantia.html`. |
+| **Postcondiciones** | Se registra la inscripción en estado `Pendiente`, reservando un cupo en la sesión de forma atómica. |
+
+**Flujo Normal:**
+
+1. En `detalle-ayudantia.html`, el `Estudiante` presiona *Solicitar inscripción / Agendar cita*.
+2. El frontend envía `POST /api/inscripciones` con el identificador de la sesión.
+3. El backend inicia una transacción en PostgreSQL 18 y bloquea la fila de la sesión (`SELECT ... FOR UPDATE`, `RN-06`).
+4. **Inclusión (`<<include>>` Validar Cruce, Duplicidad y Aforo):**
+   - Verifica `RN-05`: el estudiante no posee otra inscripción activa (`Pendiente` o `Aprobada`) en la misma sesión.
+   - Verifica `RN-03`: el estudiante no posee otra inscripción activa cuyo horario se solape en la misma fecha (`inicio_A < fin_B AND inicio_B < fin_A`).
+   - Verifica `RN-06`: el conteo de inscripciones activas es estrictamente menor que `cupo_maximo`.
+5. Al superar las tres validaciones, inserta la inscripción con estado `Pendiente`, confirma la transacción (`COMMIT`), responde HTTP `201 Created` y redirige o actualiza hacia `historial-inscripciones.html`.
+
+**Flujos Alternos / Excepciones:**
+
+- **FA-01 (Sin cupos disponibles):** Si `cupos_ocupados >= cupo_maximo`, revierte la transacción (`ROLLBACK`), retorna HTTP `409 Conflict` y muestra *"La sesión alcanzó su aforo máximo"*.
+- **FA-02 (Cruce horario detectado):** Si existe solapamiento con otra inscripción activa del estudiante, revierte la transacción, retorna HTTP `409 Conflict` y detalla el horario de la sesión en conflicto.
+- **FA-03 (Inscripción duplicada):** Si el estudiante ya tiene una inscripción `Pendiente` o `Aprobada` en esa sesión, retorna HTTP `409 Conflict` indicando *"Ya tienes una inscripción activa en esta ayudantía"*.
+
+### CU-07: Aprobar o Rechazar Solicitud de Inscripción
+
+| Campo | Especificación |
+| :--- | :--- |
+| **Actor Principal** | `Administrador/Gestor` |
+| **Pilar / Requerimientos** | Pilar 3 — `RF-13`, `RN-01`, `RN-02` |
+| **Precondiciones** | El `Administrador/Gestor` está autenticado y existen inscripciones en estado `Pendiente` en `gestion-ayudantias.html`. |
+| **Postcondiciones** | La inscripción cambia a estado `Aprobada` (confirmando el cupo) o a `Cancelada` (liberando el cupo). |
+
+**Flujo Normal:**
+
+1. El `Administrador/Gestor` selecciona una sesión en `gestion-ayudantias.html` y abre el listado de solicitudes `Pendientes`.
+2. Revisa los datos del estudiante solicitante y selecciona **Aprobar** o **Rechazar** (con observación opcional).
+3. El frontend envía `PATCH /api/inscripciones/:id/estado`.
+4. El backend valida que el estado actual sea `Pendiente` (`RN-01`) y actualiza el registro a `Aprobada` o `Cancelada`.
+5. El sistema retorna HTTP `200 OK` y actualiza en pantalla los cupos confirmados/disponibles.
+
+**Flujos Alternos / Excepciones:**
+
+- **FA-01 (Transición inválida):** Si la inscripción ya fue cancelada por el estudiante o ya estaba finalizada, el backend rechaza el cambio con HTTP `409 Conflict` y recarga la lista actualizada.
+
+### CU-08: Cancelar Inscripción / Cita Activa
+
+| Campo | Especificación |
+| :--- | :--- |
+| **Actor Principal** | `Estudiante` |
+| **Pilar / Requerimientos** | Pilar 3 y Pilar 4 — `RF-14`, `RN-01`, `RN-02` |
+| **Precondiciones** | El `Estudiante` está autenticado y posee una inscripción propia en estado `Pendiente` o `Aprobada` antes del inicio de la sesión. |
+| **Postcondiciones** | La inscripción pasa a estado `Cancelada` y el cupo queda liberado para nuevos estudiantes o reagendamiento. |
+
+**Flujo Normal:**
+
+1. El `Estudiante` accede a `historial-inscripciones.html` y abre `detalle-inscripcion.html` de una cita activa.
+2. Presiona *Cancelar inscripción* y confirma la acción en el cuadro de diálogo.
+3. El frontend envía la solicitud de cancelación al backend.
+4. El backend verifica que la inscripción pertenezca al estudiante autenticado y se encuentre en estado `Pendiente` o `Aprobada`.
+5. Actualiza el estado a `Cancelada`, libera el cupo (`RN-02`) y confirma la operación al usuario.
+
+**Flujos Alternos / Excepciones:**
+
+- **FA-01 (Estado no cancelable):** Si la inscripción ya está `Finalizada` o `Cancelada`, el botón no está habilitado y el backend retorna HTTP `409 Conflict`.
+
+### CU-09: Consultar Historial y Detalle de Inscripciones
+
+| Campo | Especificación |
+| :--- | :--- |
+| **Actor Principal** | `Estudiante` |
+| **Pilar / Requerimientos** | Pilar 4 — `RF-15` |
+| **Precondiciones** | El `Estudiante` ha iniciado sesión. |
+| **Postcondiciones** | El estudiante visualiza el estado actualizado de todas sus inscripciones y su asistencia registrada. |
+
+**Flujo Normal:**
+
+1. El `Estudiante` navega a `historial-inscripciones.html`.
+2. El sistema recupera todas sus inscripciones ordenadas por fecha descendente y permite filtrar por estado (`Pendiente`, `Aprobada`, `Finalizada`, `Cancelada`).
+3. Al seleccionar una fila, accede a `detalle-inscripcion.html` para ver aula/enlace, ayudante, estado actual y resultado de asistencia si la sesión finalizó.
+
+**Flujos Alternos / Excepciones:**
+
+- **FA-01 (Historial vacío):** Si el estudiante aún no se ha inscrito en ninguna ayudantía, muestra un estado vacío con enlace directo a `catalogo.html`.
+
+### CU-10: Registrar Asistencia y Finalizar Sesión
+
+| Campo | Especificación |
+| :--- | :--- |
+| **Actor Principal** | `Administrador/Gestor` |
+| **Pilar / Requerimientos** | Pilar 4 — `RF-16`, `RF-17`, `RN-01`, `RN-07` |
+| **Precondiciones** | Sesión iniciada como `Administrador/Gestor`; la sesión posee al menos una inscripción en estado `Aprobada`. |
+| **Postcondiciones** | Se persiste la asistencia (`Presente`/`Ausente`) de cada estudiante evaluado y sus inscripciones pasan al estado `Finalizada`. |
+
+**Flujo Normal:**
+
+1. El `Administrador/Gestor` ingresa a `asistencia.html` y selecciona la sesión ejecutada.
+2. El sistema lista únicamente a los estudiantes con inscripción en estado `Aprobada` (`RN-07`).
+3. El gestor marca para cada estudiante `Presente` o `Ausente` y presiona *Guardar asistencia*.
+4. El backend inicia una transacción en BD, guarda el registro de asistencia por inscripción y actualiza el estado de cada inscripción evaluada de `Aprobada` a `Finalizada` (`RN-01`, `RN-07`).
+5. El sistema confirma el guardado y refleja los datos en el reporte resumen (`CU-11`).
+
+**Flujos Alternos / Excepciones:**
+
+- **FA-01 (Sesión sin inscripciones aprobadas):** Si no existen estudiantes `Aprobados` en la sesión seleccionada, el sistema informa *"No hay inscripciones aprobadas pendientes de registro de asistencia en esta sesión"*.
+
+### CU-11: Consultar Reporte Resumen de Uso
+
+| Campo | Especificación |
+| :--- | :--- |
+| **Actor Principal** | `Administrador/Gestor` |
+| **Pilar / Requerimientos** | Pilar 4 — `RF-18` |
+| **Precondiciones** | El usuario ha iniciado sesión como `Administrador/Gestor`. |
+| **Postcondiciones** | El gestor visualiza las métricas consolidadas de sesiones, cupos, estados y asistencia. |
+
+**Flujo Normal:**
+
+1. El `Administrador/Gestor` ingresa a `reportes.html`.
+2. Opcionalmente selecciona filtros por asignatura o rango de fechas.
+3. El backend consulta datos agregados en PostgreSQL 18 y devuelve: total de sesiones dictadas/programadas, conteo de inscripciones por estado (`Pendiente`, `Aprobada`, `Finalizada`, `Cancelada`), tasa de ocupación de cupos y porcentaje de asistencia (`Presentes / Evaluados`).
+4. La interfaz renderiza las tarjetas resumen y la tabla consolidada por asignatura.
+
+**Flujos Alternos / Excepciones:**
+
+- **FA-01 (Sin registros en el periodo):** Muestra contadores en `0` y tasa de asistencia `N/A` evitando divisiones por cero en backend y frontend.
+
+---
+
+# Matrices de Trazabilidad
+
+## Trazabilidad Pilares MVP, Requerimientos, Casos de Uso y Vistas
+
+| Pilar del MVP | Requerimientos (`RF`) | Casos de Uso (`CU`) | Reglas (`RN`) | Vistas Frontend (`sistemap-vistass.md`) |
+| :--- | :--- | :--- | :--- | :--- |
+| **1. Usuarios y Roles** | `RF-01`, `RF-02`, `RF-03`, `RF-04` | `CU-01`, `CU-02`, `CU-03` | — | `registro.html`, `login.html` |
+| **2. Catálogos, Horarios y Cupos** | `RF-05`, `RF-06`, `RF-07`, `RF-08` | `CU-03`, `CU-04`, `CU-05` | `RN-04`, `RN-06` | `catalogo.html`, `detalle-ayudantia.html`, `gestion-ayudantias.html` |
+| **3. Inscripciones y Validaciones** | `RF-09`, `RF-10`, `RF-11`, `RF-12`, `RF-13`, `RF-14` | `CU-06`, `CU-07`, `CU-08` | `RN-01`, `RN-02`, `RN-03`, `RN-05`, `RN-06` | `detalle-ayudantia.html`, `gestion-ayudantias.html`, `detalle-inscripcion.html` |
+| **4. Historial, Asistencia y Reportes** | `RF-15`, `RF-16`, `RF-17`, `RF-18` | `CU-09`, `CU-10`, `CU-11` | `RN-01`, `RN-07` | `historial-inscripciones.html`, `detalle-inscripcion.html`, `asistencia.html`, `reportes.html` |
+
+: Matriz de trazabilidad horizontal entre Pilares MVP, RF, CU, RN y Vistas {#tbl-trazabilidad-rf tbl-colwidths="[16,20,16,16,32]"}
+
+## Trazabilidad RNF, Mecanismo Técnico y Riesgos Mitigados
+
+| Requerimientos (`RNF`) | Mecanismo Técnico de Implementación | Riesgos Mitigados | Validación (`WBS`) |
+| :--- | :--- | :--- | :--- |
+| `RNF-01`, `RNF-02` | Hashing `bcrypt`/`scrypt`, SQL parametrizado (`pg`), `.env` en `.gitignore` | Integridad de credenciales y seguridad básica | Semana 13 y 15 |
+| `RNF-03`, `RNF-04` | Esquema 3FN, `CHECK`, índice `UNIQUE` parcial y transacciones `SELECT ... FOR UPDATE` | `RSK-NEG-01` (concurrencia en cupos), `RSK-NEG-02` (duplicidad) | Semana 12 y 15 |
+| `RNF-05`, `RNF-09` | Consultas indexadas en PostgreSQL 18, manejo de errores asíncronos Express 5, `/api/health` | `RSK-TEC-01` (Express 5), `RSK-TEC-02` (integración BD) | Semana 13 y 15 |
+| `RNF-06`, `RNF-07` | Diseño CSS3 responsivo y mensajes HTTP `400`/`409` descriptivos en español | `RSK-ALC-02` (esfuerzo UI/UX y usabilidad) | Semana 14 y 16 |
+| `RNF-08`, `RNF-10` | Arquitectura MVC en capas, Issue/PR por requisito, matriz de pruebas V&V | `RSK-ALC-01` (*Scope Creep*), `RSK-DIS-01` | Semana 12 a 16 |
+
+: Matriz de trazabilidad de Requerimientos No Funcionales y mitigación de riesgos {#tbl-trazabilidad-rnf tbl-colwidths="[15,35,32,18]"}
+
+# Uso Declarado de Inteligencia Artificial
+
+## Herramienta Utilizada
+
+Antigravity (Gemini 4 Hydrogen High).
+
+## Propósito del uso
+
+La herramienta de IA se utilizó como apoyo técnico para estructurar el documento SRS (`DOC-03`) conforme a **ISO/IEC/IEEE 12207:2008** e **ISO/IEC/IEEE 29148**, consolidar las decisiones de requerimientos elicitadas con el analista (`ROL-02`), formalizar los catálogos `RF-01..RF-18`, `RNF-01..RNF-10`, `RN-01..RN-07` y `CU-01..CU-11`, y generar los diagramas UML vectoriales en LaTeX/TikZ compatibles con la compilación automática en Quarto (`docs-check.yml`).
+
+## Prompts o instrucciones
+
+- Entrevista estructurada de requerimientos y modelado UML basada en el Issue `#17`, las observaciones de `plan.md`, el Acta de Constitución (`docs/semana-09/AvanceSemana9_Grupo4.qmd`), el Cronograma WBS (`docs/semana-11/Cronograma_Grupo4.qmd`), la Matriz de Riesgos (`docs/semana-11/MatrizRiesgos_Grupo4.qmd`) y el mapa de vistas (`frontend/sistemap-vistass.md`).
+
+## Uso del contenido generado
+
+El contenido generado conforma la redacción base de `docs/semana-12/SRS_Grupo4.qmd`, integrando las definiciones consensuadas sobre el modelo de dos actores principales UML, el ciclo de vida de citas/inscripciones con aprobación del gestor, las reglas transaccionales de cruce horario/duplicidad/aforo y la trazabilidad hacia el resto de artefactos del repositorio.
+
+## Revisión y edición
+
+Todo el contenido del SRS (reglas de negocio, requerimientos funcionales y no funcionales, flujos de casos de uso, diagramas UML TikZ y matrices de trazabilidad) es sometido a revisión, ajuste y aprobación explícita del Analista de Requerimientos (`ROL-02`) y a validación cruzada por pares mediante Pull Request en GitHub (`develop <- feature/srs-especificacion-analista`) antes de su integración definitiva.
+
+## Limitaciones y consideraciones éticas
+
+- La IA actúa únicamente como asistente de análisis y redacción; la validez funcional de las reglas de negocio y el alcance del MVP recaen íntegramente en el Grupo 4.
+- Toda especificación generada se verifica mediante compilación en Quarto y revisión cruzada por pares antes de su integración en la rama `develop`.
+- Se declara con transparencia el uso de IA conforme a las políticas de la cátedra `ICCD512`, sin ingresar credenciales, datos personales ni información institucional confidencial.
+- Todos los integrantes se comprometen a dominar íntegramente los requerimientos, reglas de validación y casos de uso especificados para la defensa oral de la Semana 16.
+
