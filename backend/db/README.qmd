@@ -1,0 +1,211 @@
+---
+title: "SGA-EPN: Diseño Lógico y Físico de la Base de Datos (PostgreSQL 18)"
+subtitle: "Hito Semana 12 (Fase 2): Revisión de Avance (Parcial) — Ingeniería de Software I (ICCD512 - GR1CC)"
+author:
+  - "Lezcano Jair (Líder de Proyecto y QA)"
+  - "Saa Jhosua (Analista de Requerimientos y Documentación)"
+  - "Guevara Justin (Arquitecto y Desarrollador Backend)"
+  - "Reyes Sebastián (Diseñador UI/UX y Desarrollador Frontend)"
+institute: "Escuela Politécnica Nacional — Facultad de Ingeniería de Sistemas"
+date: "2026-12-20"
+lang: es
+format:
+  pdf:
+    documentclass: article
+    papersize: a4
+    geometry:
+      - top=1.5cm
+      - bottom=1.5cm
+      - left=1.5cm
+      - right=1.5cm
+    fontsize: 10pt
+    linestretch: 1.12
+    toc: true
+    toc-title: "Contenido"
+    number-sections: true
+    include-in-header:
+      text: |
+        \usepackage{enumitem}
+        \setlist{nosep, leftmargin=1.5em}
+        \usepackage{booktabs}
+        \usepackage{longtable}
+        \usepackage{graphicx}
+        \usepackage{tikz}
+        \usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds, calc}
+---
+
+# Ficha de Control Documental e Introducción
+
+Este documento describe el **diseño lógico (modelo Entidad-Relación en 3FN)** y el **diseño físico en PostgreSQL 18** del Sistema de Gestión de Ayudantías de Cátedra y Pares (**SGA-EPN**). Corresponde al **Proceso de Diseño de la Arquitectura** del estándar **ISO/IEC/IEEE 12207:2008** y se construye sobre los requerimientos y reglas de negocio del SRS.
+
+| Atributo Documental | Especificación Formal |
+| :--- | :--- |
+| **Código / Hito** | `BE-02` — Hito Semana 12 (Revisión de Avance / Parcial) |
+| **Issue de Referencia** | `#18` |
+| **Estándares Aplicados** | ISO/IEC/IEEE 12207:2008 |
+| **Versión / Estado** | `v1.0` — Línea base del modelo de datos del MVP |
+| **Responsable Principal** | Justin Guevara (`ROL-03`, Arquitecto y Desarrollador Backend) |
+| **Documentos Base** | SRS (`docs/semana-12/SRS_Grupo4.qmd`): `RF-01` a `RF-18` y `RN-01` a `RN-07` |
+| **Entregables** | `backend/db/schema.sql`, `backend/db/seed.sql`, `backend/db/README.qmd` y `backend/db/MER.png` |
+| **Motor de Base de Datos** | `PostgreSQL 18` con la extensión `btree_gist` |
+
+: Ficha de control y trazabilidad del documento de base de datos {#tbl-ficha-bd tbl-colwidths="[28,72]"}
+
+## Propósito y Alcance
+
+El modelo de datos garantiza la integridad referencial y las reglas de negocio críticas del MVP directamente en la base de datos, de modo que ninguna petición al backend pueda dejar los datos en un estado inconsistente. Cubre usuarios y roles, asignaturas, ayudantes, sesiones y horarios, inscripciones, estados y asistencia.
+
+**Fuera de alcance:** la API REST, la autenticación y los módulos funcionales del backend, que corresponden a la Semana 15.
+
+# Modelo Entidad-Relación
+
+![Modelo Entidad-Relación de SGA-EPN](MER.png){#fig-mer width="100%"}
+
+## Descripción de las Tablas
+
+| Tabla | Descripción | Restricciones principales |
+| :--- | :--- | :--- |
+| `rol` | Perfiles del MVP: `Estudiante` y `Gestor` (coordinación y ayudantes) | `nombre` único |
+| `usuario` | Cuentas que inician sesión; guarda el hash de la clave, nunca la clave | `correo` único, en minúsculas y con formato válido |
+| `asignatura` | Catálogo de asignaturas de la FIS (`RF-05`) | `codigo` y `nombre` únicos |
+| `ayudante` | Catálogo de ayudantes de cátedra o pares (`RF-06`); no requiere cuenta propia | `correo` único; `tipo` es `Catedra` o `Par` |
+| `ayudante_asignatura` | Asignaturas que cada ayudante está habilitado para dictar | Clave primaria compuesta |
+| `sesion` | Ayudantía con fecha, franja `[hora_inicio, hora_fin)`, modalidad, ubicación o enlace y cupo (`RF-07`) | `cupo_maximo > 0`; `hora_fin > hora_inicio`; modalidad `Presencial` o `Virtual` |
+| `inscripcion` | Solicitud de un estudiante a una sesión, con su estado y una observación opcional | Estado `Pendiente`, `Aprobada`, `Finalizada` o `Cancelada` |
+| `asistencia` | Presente o ausente de una inscripción y quién la registró | Una sola por inscripción (clave primaria y foránea a la vez) |
+
+: Descripción de las tablas del modelo relacional {#tbl-tablas tbl-colwidths="[23,44,33]"}
+
+La vista `vw_sesion_cupos` entrega los cupos ocupados y disponibles de cada sesión para el catálogo (`RF-08`). Para el reporte (`RF-18`), los conteos por estado se obtienen directamente de `inscripcion`.
+
+## Normalización en Tercera Forma Normal (3FN)
+
+- **1FN:** todos los atributos son atómicos; no hay listas ni columnas repetidas.
+- **2FN:** la única tabla con clave compuesta (`ayudante_asignatura`) no tiene atributos adicionales.
+- **3FN:** ningún atributo depende de otro que no sea la clave. El nombre de la asignatura vive solo en `asignatura`, y el tipo de ayudante solo en `ayudante`.
+- Los cupos ocupados **no se almacenan** (serían un dato derivado que se desincroniza): se calculan en la vista `vw_sesion_cupos`.
+
+# Reglas de Negocio del SRS y su Implementación
+
+| Regla del SRS | Mecanismo en la base de datos | Error |
+| :--- | :--- | :--- |
+| `RN-01` Estados y transiciones | `CHECK` de estados y trigger `trg_inscripcion_validar`: la inscripción nace `Pendiente`; solo se permiten `Pendiente` a `Aprobada`, `Pendiente` a `Cancelada`, `Aprobada` a `Cancelada` y `Aprobada` a `Finalizada` | `SG003` |
+| `RN-02` Estados activos | Solo `Pendiente` y `Aprobada` cuentan para cupo, horario y duplicidad; `Cancelada` libera el cupo | — |
+| `RN-03` Sin cruce de horarios del estudiante | Trigger `trg_inscripcion_validar` | `SG002` |
+| `RN-04` Sin cruce de horarios del ayudante | Restricción `EXCLUDE USING gist` sobre `sesion`, solo para sesiones activas | `23P01` |
+| `RN-05` Sin duplicidad activa | Índice único parcial `uq_inscripcion_activa`, más una validación del trigger con mensaje claro | `23505` |
+| `RN-06` Aforo máximo | Trigger `trg_inscripcion_validar`, con bloqueo de la fila de la sesión | `SG001` |
+| `RF-07` El cupo no baja de las inscripciones activas | Trigger `trg_sesion_cupo` | `SG004` |
+| Ayudante solo dicta asignaturas habilitadas | Clave foránea compuesta `(id_ayudante, id_asignatura)` | `23503` |
+| Cupo positivo, horario, modalidad y correo | Restricciones `CHECK` | `23514` |
+
+: Reglas de negocio del SRS y mecanismo que las garantiza en PostgreSQL {#tbl-reglas tbl-colwidths="[24,60,16]"}
+
+## Criterios de Diseño
+
+- Los intervalos son semiabiertos: dos sesiones **contiguas** (una termina a las 17:30 y la otra empieza a las 17:30) no se consideran cruce.
+- `Cancelada` y `Finalizada` son estados terminales. Si un estudiante cancela y desea volver a inscribirse, se crea una **inscripción nueva** y la cancelada queda como historial.
+- El trigger bloquea la fila del estudiante y la de la sesión, por lo que dos inscripciones simultáneas a la última plaza no pueden entrar ambas (`RNF-04`).
+- Una sesión cancelada se marca con `activa = FALSE`; deja de bloquear el horario del ayudante y del estudiante.
+- Las claves foráneas no tienen borrado en cascada (salvo `asistencia`), para conservar el historial.
+
+## Responsabilidades que Quedan en la Capa de Servicios
+
+Estas validaciones se implementan en el backend durante la Semana 15:
+
+- Validar que quien se inscribe tenga el rol `Estudiante`.
+- Aceptar asistencia solo de inscripciones `Aprobada` (`RN-07`) y pasarlas a `Finalizada` en la misma transacción (`RF-17`).
+- Impedir inscripciones en sesiones inactivas o ya realizadas.
+- Controlar la desactivación lógica de asignaturas o ayudantes que tengan sesiones activas.
+
+# Ejecución de los Scripts
+
+**Requisitos:** PostgreSQL 18 con la base `sga_epn` creada (ver `backend/README.md`) y la extensión `btree_gist`, que viene incluida con el instalador oficial.
+
+Desde la **raíz del repositorio**, en Git Bash:
+
+```bash
+# Solo si 'psql' no se reconoce, agregarlo a la sesión actual
+export PATH="$PATH:/c/Program Files/PostgreSQL/18/bin"
+
+psql -h localhost -U postgres -d sga_epn -v ON_ERROR_STOP=1 \
+  -f backend/db/schema.sql
+psql -h localhost -U postgres -d sga_epn -v ON_ERROR_STOP=1 \
+  -f backend/db/seed.sql
+```
+
+Ambos scripts se pueden volver a ejecutar: `schema.sql` recrea las tablas y `seed.sql` vacía los datos antes de insertar. **No deben usarse sobre datos que se quieran conservar.**
+
+## Comprobación
+
+```bash
+psql -h localhost -U postgres -d sga_epn -c "\dt"
+psql -h localhost -U postgres -d sga_epn \
+  -c "SELECT * FROM vw_sesion_cupos ORDER BY fecha, hora_inicio;"
+```
+
+Deben existir 8 tablas y 7 sesiones. La sesión de `MATD123` aparece con 0 cupos disponibles. Las sesiones de diciembre de 2026 muestran 0 ocupados porque sus inscripciones están `Finalizada`, que no es un estado activo.
+
+## Datos de Prueba
+
+Todos los datos son ficticios (los códigos de asignatura son de ejemplo, salvo `ICCD512`). La clave de todos los usuarios con cuenta es `Prueba123*`.
+
+| Perfil | Correo o nombre |
+| :--- | :--- |
+| Gestor (coordinación) | `marcela.paredes@epn.edu.ec`, `ricardo.salazar@epn.edu.ec` |
+| Estudiantes | `camila.andrade`, `mateo.nunez`, `sofia.mejia`, `daniel.proano`, `valeria.cevallos`, `joel.guaman` (dominio `@epn.edu.ec`) |
+| Ayudantes (catálogo, sin cuenta) | Diego Valencia (Cátedra), Paola Jaramillo (Par), Andrés Chávez (Par) |
+
+: Usuarios y ayudantes de los datos semilla {#tbl-datos-prueba tbl-colwidths="[28,72]"}
+
+## Códigos de Error para el Backend
+
+Con el paquete `pg`, el código llega en `error.code`.
+
+| Código | Causa | Respuesta HTTP sugerida |
+| :--- | :--- | :--- |
+| `SG001` | Sin cupos | `409` |
+| `SG002` | Cruce de horario del estudiante | `409` |
+| `SG003` | Estado inicial o transición no permitida | `409` |
+| `SG004` | Cupo menor a las inscripciones activas | `400` |
+| `23505` | Inscripción, correo o código duplicado | `409` |
+| `23P01` | Cruce de horario del ayudante | `409` |
+| `23503`, `23514` | Referencia o dato inválido | `400` |
+
+: Correspondencia entre errores de PostgreSQL y respuestas HTTP {#tbl-errores tbl-colwidths="[18,56,26]"}
+
+# Verificación Realizada
+
+Los scripts se probaron sobre una base vacía, con dos ejecuciones consecutivas, con un usuario que no es superusuario y con una base en codificación Windows-1252. También se probaron las reglas `RN-01` a `RN-06`, el control `SG004`, las restricciones `CHECK`, la reinscripción tras una cancelación y una inscripción concurrente a la última plaza. Las pruebas automatizadas iniciales se hicieron en PostgreSQL 16 y el autor repitió la carga completa en PostgreSQL 18 sobre su entorno local.
+
+# Uso Declarado de Inteligencia Artificial
+
+## Herramienta Utilizada
+
+Claude (Anthropic), mediante su interfaz de chat.
+
+## Propósito del uso
+
+La herramienta de IA se utilizó como apoyo técnico para diseñar el modelo relacional en 3FN, redactar los scripts `schema.sql` y `seed.sql`, alinear el modelo con las reglas de negocio `RN-01` a `RN-07` del SRS y documentar el resultado conforme a **ISO/IEC/IEEE 12207:2008**.
+
+## Prompts o instrucciones
+
+- Diseño del modelo lógico y físico en PostgreSQL 18 a partir del Issue `#18`, el Acta de Constitución y el mapa de vistas del frontend.
+- Ajuste del modelo a los requerimientos y reglas de negocio del SRS (`docs/semana-12/SRS_Grupo4.qmd`).
+- Redacción de datos semilla ficticios y de la documentación del modelo.
+- Verificación de restricciones, cupos, cruces de horario y concurrencia mediante pruebas automatizadas.
+
+## Uso del contenido generado
+
+El contenido generado conforma la base de `schema.sql`, `seed.sql` y de este documento. El diagrama `MER.png` fue elaborado por el autor en una herramienta de modelado.
+
+## Revisión y edición
+
+El autor (`ROL-03`) revisó el contenido, ejecutó ambos scripts en su entorno local y lo sometió a revisión cruzada por pares mediante Pull Request.
+
+## Limitaciones y consideraciones éticas
+
+- La IA actúa únicamente como asistente de diseño y redacción; la validez de las decisiones de modelado recae en el Grupo 4.
+- Los datos semilla son ficticios y no contienen credenciales reales ni información personal.
+- Se declara con transparencia el uso de IA conforme a las políticas de la cátedra `ICCD512`.
+- El autor se compromete a dominar el modelo de datos, los triggers y las restricciones para la defensa oral de la Semana 16.
