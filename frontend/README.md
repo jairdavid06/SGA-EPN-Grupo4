@@ -11,6 +11,8 @@ Estructura, documentación visual y base técnica del frontend para el proyecto 
 - `sitemap-vistas.md`: mapa de vistas, actores/perfiles MVP, validaciones y flujo de navegación.
 - `docs/wireframes.qmd`: especificación descriptiva en Quarto de cada wireframe de baja/media fidelidad (Semana 12 — `#19`), alineada al borrador del SRS (`#17`).
 - `docs/wireframes/`: bocetos PNG exportados por vista para los perfiles `Usuario/Estudiante` y `Administrador/Gestor`.
+- `docs/prototipo-figma.md`: enlace al prototipo navegable en Figma, guía de estilos (Design System EPN/FIS) y recorrido de flujos por rol (Semana 13 — `#23`).
+- `docs/mockups/`: capturas PNG de alta fidelidad exportadas para todas las vistas del MVP.
 - `index.html`: página base inicial.
 - `styles/main.css`: estilos y variables visuales base (paleta EPN/FIS y diseño responsivo).
 - `scripts/main.js`: script base para lógica y validación en cliente.
