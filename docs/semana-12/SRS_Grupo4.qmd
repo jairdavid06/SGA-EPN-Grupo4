@@ -41,12 +41,12 @@ En cumplimiento de los **Procesos Técnicos** del estándar internacional **ISO/
 | Atributo Documental | Especificación Formal |
 | :--- | :--- |
 | **Código / Hito** | `DOC-03` — Hito Semana 12 (Revisión de Avance / Parcial) |
-| **Issue de Referencia** | `#17` (consolida y cierra formalmente los pendientes `#2` y `#3`) |
-| **Estándares Aplicados** | ISO/IEC/IEEE 12207:2008; ISO/IEC/IEEE 29148 (SRS) |
-| **Versión / Estado** | `v1.0` — Línea base de requerimientos del MVP |
+| **Issue de Referencia** | `#17` (consolida `#2` y `#3`); actualizado en `#29` (alineación Hub e ISO 15289) |
+| **Estándares Aplicados** | ISO/IEC/IEEE 12207:2008; ISO/IEC/IEEE 15289:2019; ISO/IEC/IEEE 29148:2018 (SRS) |
+| **Versión / Estado** | `v1.1` — Línea base de requerimientos del MVP alineada al Hub del curso |
 | **Responsable Principal** | Jhosua Saa (`ROL-02`, Analista de Requerimientos y Documentación) |
-| **Documentos Base** | Acta de Constitución (`semana-09`), Cronograma WBS y Matriz de Riesgos (`semana-11`) |
-| **Stack Tecnológico** | Frontend: `HTML5`, `CSS3`, `JS` \| Backend: `Node.js 24`, `Express 5` \| BD: `PostgreSQL 18` |
+| **Documentos Base** | Acta de Constitución (`semana-09`), Cronograma WBS y Matriz de Riesgos (`semana-11`), Contratos API REST (`DOC-04`, `#21`) |
+| **Stack Tecnológico** | Frontend: `HTML5`, `CSS3`, `JS` \| Backend: `Node.js 24`, `Express 5` \| BD: `PostgreSQL 18` (esquema `grupo4`) |
 
 : Ficha de control y trazabilidad del documento SRS {#tbl-ficha-srs tbl-colwidths="[28,72]"}
 
@@ -55,7 +55,7 @@ En cumplimiento de los **Procesos Técnicos** del estándar internacional **ISO/
 Este SRS establece el contrato técnico verificable entre el análisis de necesidades del campus y las fases posteriores de diseño, construcción y pruebas del MVP:
 
 - **Arquitecto y Desarrollador Backend (`ROL-03`):** Define las entidades, restricciones de integridad referencial, reglas transaccionales y lógica de validación de la API REST.
-- **Diseñador UI/UX y Desarrollador Frontend (`ROL-04`):** Alinea las pantallas, formularios, flujos de agendamiento y mensajes de retroalimentación con las vistas del mapa de navegación (`frontend/sistemap-vistass.md`).
+- **Diseñador UI/UX y Desarrollador Frontend (`ROL-04`):** Alinea las pantallas, formularios, flujos de agendamiento y mensajes de retroalimentación con las vistas del mapa de navegación (`frontend/sitemap-vistas.md`).
 - **Líder de Proyecto y QA (`ROL-01`):** Proporciona criterios de aceptación objetivos para la Matriz de Casos de Prueba de Verificación y Validación (V&V) en las Semanas 13 a 16.
 
 ## Alcance del MVP y Exclusiones Explícitas
@@ -66,6 +66,9 @@ El prototipo funcional web (**Mínimo Producto Viable — MVP**) cubre estrictam
 2. **Pilar 2 — Catálogos, Horarios y Cupos:** Mantenimiento (CRUD) de asignaturas, ayudantes habilitados y sesiones/franjas horarias con fecha, hora de inicio/fin, modalidad (`Presencial` o `Virtual`), ubicación o enlace y cupo máximo.
 3. **Pilar 3 — Inscripciones, Citas y Validaciones Automáticas:** Solicitud y agendamiento de cupos por parte de los estudiantes, gestión de aprobación/rechazo por parte del gestor, y validación automática de cruce de horarios, no duplicidad y control estricto de aforo máximo.
 4. **Pilar 4 — Historial, Asistencia y Reportes:** Seguimiento del ciclo de vida de cada inscripción mediante los estados oficiales (`Pendiente`, `Aprobada`, `Finalizada`, `Cancelada`), registro binario de asistencia (`Presente`/`Ausente`) y generación de reporte resumen de uso.
+
+**Nota de integración con el Hub del curso (`epn-iccd512-sistema-integrado`, Issue `#29`):**  
+Con base en `CONTRATO_INTEGRACION_CURSO.md`, los requerimientos del **Pilar 1 (`RF-01` a `RF-04`)** se cumplen **delegando** el registro, inicio/cierre de sesión y emisión de tokens JWT al módulo central **`/api/v1/auth/*`** del Hub (esquema PostgreSQL `core.usuarios`, `core.roles`, `core.permisos_modulo`). El módulo `grupo-4` consume los middlewares `requireAuth`, `requireRole` (`ESTUDIANTE`, `DOCENTE`, `GESTOR`, `ADMIN`) y `requireModulePermission('grupo-4', 'AYUDANTE_CATEDRA')`, sin duplicar endpoints ni contraseñas propias. El detalle técnico de endpoints figura en `docs/semana-13/Contratos_API_REST.qmd` (`DOC-04`, Issue `#21`).
 
 **Exclusiones explícitas (fuera del alcance del MVP):**
 

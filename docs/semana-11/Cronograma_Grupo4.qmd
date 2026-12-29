@@ -35,6 +35,15 @@ format:
 
 En el marco de los **Procesos de Proyecto** definidos por el estándar internacional **ISO/IEC/IEEE 12207:2008** —específicamente el **Proceso de Planificación del Proyecto** y el **Proceso de Evaluación y Control del Proyecto**—, este documento formaliza la Estructura de Desglose del Trabajo (WBS) y el cronograma operativo del **Grupo 4** para el desarrollo del **SGA-EPN** (Sistema de Gestión de Ayudantías de Cátedra y Pares) entre las **Semanas 10 y 16** del periodo académico `2026-B`.
 
+| Atributo Documental | Especificación Formal |
+| :--- | :--- |
+| **Código / Hito** | `DOC-02A` — Hito Semana 11 (Planificación y WBS) |
+| **Versión / Estado** | `v1.1` — Alineado con estándar **ISO/IEC/IEEE 15289:2019** y contrato Hub (Issue `#29`) |
+| **Estándares Aplicados** | ISO/IEC/IEEE 12207:2008; ISO/IEC/IEEE 15289:2019 |
+| **Integración del Curso** | Módulo `grupo-4` dentro de `epn-iccd512-sistema-integrado` (`CONTRATO_INTEGRACION_CURSO.md`) |
+
+: Ficha de control documental del Cronograma WBS {#tbl-ficha-cronograma tbl-colwidths="[28,72]"}
+
 El cronograma responde a tres restricciones base acordadas en el Acta de Constitución (`docs/semana-09/AvanceSemana9_Grupo4.qmd`):
 
 - **Horizonte de ejecución:** Cumplimiento estricto de los hitos oficiales del sílabo (Semanas 11, 12, 14, 15 y 16), incorporando la Semana 13 como puente técnico de construcción previa al prototipo.
