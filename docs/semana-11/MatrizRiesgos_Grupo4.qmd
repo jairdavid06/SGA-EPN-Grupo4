@@ -37,10 +37,12 @@ En cumplimiento del **Proceso de Gestión de Riesgos (Cláusula 6.3.4)** del est
 
 | Atributo de Control | Especificación |
 | :--- | :--- |
+| **Código / Hito** | `DOC-02B` — Hito Semana 11 (Gestión de Riesgos) |
+| **Versión / Estado** | `v1.1` — Alineado con **ISO/IEC/IEEE 15289:2019** y riesgo de integración Hub (Issue `#29`) |
 | **Proceso Estándar** | Proceso de Gestión de Riesgos — ISO/IEC/IEEE 12207:2008 (Cláusula 6.3.4) |
 | **Repositorio Oficial** | [https://github.com/jairdavid06/SGA-EPN-Grupo4](https://github.com/jairdavid06/SGA-EPN-Grupo4) |
 | **Tablero Kanban** | [https://github.com/users/JhosuaS/projects/1/views/1](https://github.com/users/JhosuaS/projects/1/views/1) |
-| **Stack Tecnológico** | Frontend: `HTML5`, `CSS3`, `JavaScript` \| Backend: `Node.js`, `Express 5`, `PostgreSQL 18` |
+| **Stack Tecnológico** | Frontend: `HTML5`, `CSS3`, `JavaScript` \| Backend: `Node.js 24`, `Express 5`, `PostgreSQL 18` |
 | **Horizonte de Control** | Semanas 11 a 16 (revisión continua en hitos 12, 14 y 15) |
 
 : Ficha de control y trazabilidad del Proceso de Gestión de Riesgos {#tbl-control}
@@ -84,7 +86,7 @@ La probabilidad se clasifica en cinco niveles equivalentes a **quintiles** de oc
 
 # Matriz de Gestión de Riesgos 
 
-A continuación se detallan los **8 riesgos reales** identificados en cuatro categorías: **Técnicos**, **de Alcance**, **de Disponibilidad y Comunicación**, y **de Lógica de Negocio (Cruces Horarios y Cupos)**.
+A continuación se detallan los **9 riesgos reales** identificados en cinco categorías: **Técnicos**, **de Alcance**, **de Disponibilidad y Comunicación**, **de Lógica de Negocio (Cruces Horarios y Cupos)** y **de Integración al Hub del Curso**.
 
 | ID | Categoría | Riesgo y Causa Raíz | $P$ | $I$ | $S$ | Nivel |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
@@ -96,6 +98,7 @@ A continuación se detallan los **8 riesgos reales** identificados en cuatro cat
 | **RSK-DIS-02** | Disponibilidad y Equipo | **Desequilibrio en el historial de *commits* en Git:** Concentración de código en 1 o 2 miembros, penalizando el 20% de *Trabajo en Equipo y Defensa Oral* en la Rúbrica Fase 2. | 3 | 5 | **15** | **Alto** |
 | **RSK-NEG-01** | Lógica de Negocio | **Condiciones de carrera (*race conditions*) en control de cupos:** Dos o más estudiantes inscribiéndose simultáneamente al último cupo disponible en PostgreSQL 18, superando el aforo máximo permitido. | 3 | 5 | **15** | **Alto** |
 | **RSK-NEG-02** | Lógica de Negocio | **Validación incompleta de cruces horarios y duplicidad:** Solapamiento parcial de intervalos `[inicio, fin)` entre sesiones o inscripciones repetidas por un mismo estudiante en una asignatura. | 4 | 4 | **16** | **Crítico** |
+| **RSK-INT-01** | Integración Hub | **Incompatibilidad al acoplarse al repositorio Hub (`epn-iccd512-sistema-integrado`):** Conflictos en la exportación de `createModuleRouter`, esquemas SQL fuera de `grupo4`, uso de login duplicado o colisión de estilos CSS con `epn_fis.css`. | 3 | 4 | **12** | **Alto** |
 
 : Matriz de valoración de riesgos del proyecto SGA-EPN {#tbl-matriz tbl-colwidths="[12,13,49,5,5,5,11]"}
 
@@ -148,6 +151,14 @@ A continuación se detallan los **8 riesgos reales** identificados en cuatro cat
 - **RSK-NEG-01 (Condiciones de carrera en cupos/aforo):**
   - *Mitigación (Preventiva):* Implementar el registro de inscripción dentro de transacciones explícitas en **PostgreSQL 18** utilizando bloqueo pesimista (`SELECT ... FOR UPDATE` sobre la sesión) y restricción `CHECK (cupos_ocupados <= cupo_maximo)` a nivel de base de datos.
   - *Contingencia (Reactiva):* Si durante las pruebas de concurrencia se detecta sobrecupo, reforzar el nivel de aislamiento de la transacción (`SERIALIZABLE`) y devolver código HTTP `409 Conflict` controlado hacia el frontend.
+
+### Riesgo de Integración al Hub del Curso (`RSK-INT-01`)
+
+- **RSK-INT-01 (Acoplamiento con `epn-iccd512-sistema-integrado`):**
+  - *Mitigación (Preventiva):* Cumplir `CONTRATO_INTEGRACION_CURSO.md`: exportar `createModuleRouter({ pool, auth })` en `backend/src/routes/index.js`, aislar tablas bajo el esquema PostgreSQL `grupo4` referenciando `core.usuarios(id)`, delegar login/registro a `/api/v1/auth/*`, encapsular estilos bajo `.mod-grupo4` sobre `epn_fis.css` y mantener `module.meta.json`.
+  - *Contingencia (Reactiva):* Aprovechar el cargador con *fusible* del Hub para depurar el módulo de forma aislada sin bloquear a los otros 6 grupos mientras se corrige el adaptador.
+  - *Disparador (Trigger):* Falla al montar `grupo-4` en `/api/v1/grupo-4/health` o errores visuales en modo claro/oscuro al vincular el submódulo.
+  - *Responsable:* **Jhosua Saa** (Coordinación Hub / `ROL-02`), **Justin Guevara** (`ROL-03`) y **Sebastián Reyes** (`ROL-04`).
   - *Disparador (Trigger):* Prueba de peticiones simultáneas que supere el aforo definido para una sesión.
   - *Responsable:* **Justin Guevara** (Backend/BD).
 
