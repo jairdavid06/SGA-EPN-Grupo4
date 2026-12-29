@@ -1,0 +1,260 @@
+---
+title: "SGA-EPN: Especificación de Contratos de Endpoints REST"
+subtitle: "Hito Semana 13 (Fase 2): API-02 — Ingeniería de Software I (ICCD512 - GR1CC)"
+author:
+  - "Lezcano Jair (Líder de Proyecto y QA — ROL-01)"
+  - "Saa Jhosua (Analista de Requerimientos y Documentación — ROL-02)"
+  - "Guevara Justin (Arquitecto y Desarrollador Backend — ROL-03)"
+  - "Reyes Sebastián (Diseñador UI/UX y Desarrollador Frontend — ROL-04)"
+institute: "Escuela Politécnica Nacional — Facultad de Ingeniería de Sistemas"
+date: "2026-12-29"
+lang: es
+format:
+  pdf:
+    documentclass: article
+    papersize: a4
+    geometry:
+      - top=1.5cm
+      - bottom=1.5cm
+      - left=1.5cm
+      - right=1.5cm
+    fontsize: 10pt
+    linestretch: 1.12
+    toc: true
+    toc-title: "Contenido"
+    number-sections: true
+    include-in-header:
+      text: |
+        \usepackage{enumitem}
+        \setlist{nosep, leftmargin=1.5em}
+        \usepackage{booktabs}
+        \usepackage{longtable}
+---
+
+# Ficha de Control Documental y Propósito
+
+El presente documento formaliza los **contratos de la API REST** del sistema **SGA-EPN (Grupo 4: Ayudantías de Cátedra y Pares)** para conectar Frontend y Backend sin ambigüedades antes de la Semana 14, y para su montaje dentro del repositorio integrador del curso (`epn-iccd512-sistema-integrado`).
+
+| Atributo Documental | Especificación Formal |
+| :--- | :--- |
+| **Código / Hito** | `DOC-04` — Hito Semana 13 (`API-02`) |
+| **Issue de Referencia** | `#21` (retoma formalmente la especificación pendiente de `#4`) |
+| **Versión / Estado** | `1.0.0` — En revisión por pares (`ROL-03`) |
+| **Estándares Aplicados** | ISO/IEC/IEEE 12207:2008; ISO/IEC/IEEE 15289:2019; ISO/IEC/IEEE 29148:2018 |
+| **Contrato de Integración** | `CONTRATO_INTEGRACION_CURSO.md` (Secciones 4, 5 y 6) |
+| **Prefijo Base en el Hub** | `/api/v1/grupo-4` (modo standalone temporal: `/api`) |
+| **Esquema PostgreSQL** | `grupo4` (referencia a `core.usuarios(id)`) |
+
+# Convenciones Globales de la API
+
+- **Protocolo y formato:** JSON (`Content-Type: application/json; charset=utf-8`).
+- **Autenticación:** Cabecera `Authorization: Bearer <jwt>` emitida exclusivamente por el Hub central (`/api/v1/auth/login`).
+- **Formato de fechas y horas:** ISO 8601 (`fecha`: `YYYY-MM-DD`, `hora_inicio` / `hora_fin`: `HH:MM`).
+- **Estados oficiales de inscripción (`RN-01`):** `Pendiente`, `Aprobada`, `Finalizada`, `Cancelada`.
+- **Estados de asistencia (`RN-07`):** `Presente`, `Ausente`.
+
+## Convención de Códigos HTTP y Errores
+
+| Código | Significado | Payload JSON estándar |
+| :---: | :--- | :--- |
+| `200` | Consulta o actualización exitosa | `{ "data": ... }` |
+| `201` | Recurso creado correctamente | `{ "data": { "id": ... } }` |
+| `400` | Datos inválidos o campos faltantes | `{ "error": "Mensaje claro", "detalles": [...] }` |
+| `401` | Token JWT ausente, inválido o expirado | `{ "error": "No autenticado" }` |
+| `403` | Rol o permiso de módulo insuficiente | `{ "error": "Acceso denegado" }` |
+| `404` | Recurso no encontrado | `{ "error": "Recurso no encontrado" }` |
+| `409` | Conflicto de negocio (cruce, duplicado, cupo lleno) | `{ "codigo": "...", "error": "..." }` |
+| `500` | Error interno no controlado | `{ "error": "Error interno del servidor" }` |
+| `501` | Ruta esqueleto pendiente de controlador (`ROL-03`) | `{ "error": "No implementado", "contrato": "..." }` |
+
+# Pilar 1: Autenticación y Roles (Delegado al Hub Central)
+
+Por acuerdo de integración del curso (`CONTRATO_INTEGRACION_CURSO.md`, Sección 6), **SGA-EPN (`grupo-4`) no expone endpoints propios de `/login` ni `/register`**, ni almacena contraseñas (`password_hash`) en el esquema `grupo4`.
+
+| Método | Ruta Central (Hub) | Acceso | Función |
+| :---: | :--- | :--- | :--- |
+| `POST` | `/api/v1/auth/register` | Público | Registra usuario con rol global `ESTUDIANTE` |
+| `POST` | `/api/v1/auth/login` | Público | Autentica credenciales y devuelve `{ token, user }` |
+| `GET` | `/api/v1/auth/me` | JWT válido | Retorna perfil, roles globales y `permisos` por módulo |
+| `POST` | `/api/v1/auth/logout` | JWT válido | Cierre lógico de sesión en cliente |
+
+## Mapeo de Roles y Permisos (`RBAC Híbrido`)
+
+- **Roles globales (`core.roles`):** `ESTUDIANTE`, `DOCENTE`, `GESTOR`, `ADMIN`.
+- **Permiso específico de módulo (`core.permisos_modulo`):** `grupo-4` → `AYUDANTE_CATEDRA` (permite gestionar sesiones y asistencia sin otorgar privilegios globales de otros módulos).
+- **Middlewares inyectados por el Hub (`ctx.auth`):** `auth.requireAuth`, `auth.requireRole(...)`, `auth.requireModulePermission('grupo-4', 'AYUDANTE_CATEDRA')`.
+
+## Ejemplo de Payload JWT Decodificado
+
+```json
+{
+  "sub": 42,
+  "correo": "estudiante@epn.edu.ec",
+  "nombre": "Ana Pérez",
+  "roles": ["ESTUDIANTE"],
+  "permisos": {
+    "grupo-4": ["AYUDANTE_CATEDRA"]
+  }
+}
+```
+
+# Pilar 2: Catálogos, Horarios y Cupos (`RF-05` a `RF-08`)
+
+## Salud del Módulo
+
+| Método | Ruta (relativa a `/api/v1/grupo-4`) | Acceso | Respuesta `200` |
+| :---: | :--- | :--- | :--- |
+| `GET` | `/health` | Público | `{ "status": "ok" }` |
+| `GET` | `/health/db` | Público | `{ "status": "ok", "database": "connected" }` (`503` si falla) |
+
+## Asignaturas (`/asignaturas`) — `RF-05`
+
+| Método | Ruta | Acceso | Descripción | Códigos |
+| :---: | :--- | :--- | :--- | :--- |
+| `GET` | `/asignaturas` | Autenticado | Lista asignaturas (filtro `?activa=true\|false&q=`) | `200`, `401` |
+| `GET` | `/asignaturas/:id` | Autenticado | Obtiene detalle de una asignatura | `200`, `404` |
+| `POST` | `/asignaturas` | `GESTOR`, `ADMIN` | Crea asignatura (`codigo`, `nombre`) | `201`, `400`, `403`, `409` |
+| `PUT` | `/asignaturas/:id` | `GESTOR`, `ADMIN` | Actualiza datos de una asignatura | `200`, `400`, `403`, `404`, `409` |
+| `PATCH` | `/asignaturas/:id/estado` | `GESTOR`, `ADMIN` | Activa/desactiva (`{ "activa": false }`) | `200`, `400`, `403`, `404` |
+
+```json
+// POST /api/v1/grupo-4/asignaturas (Request)
+{ "codigo": "ICCD512", "nombre": "Ingeniería de Software I" }
+
+// 201 Created (Response)
+{ "data": { "id": 1, "codigo": "ICCD512", "nombre": "Ingeniería de Software I", "activa": true } }
+```
+
+## Ayudantes (`/ayudantes`) — `RF-06`
+
+| Método | Ruta | Acceso | Descripción | Códigos |
+| :---: | :--- | :--- | :--- | :--- |
+| `GET` | `/ayudantes` | Autenticado | Lista ayudantes (filtro `?tipo=Catedra\|Par&activo=true`) | `200`, `401` |
+| `GET` | `/ayudantes/:id` | Autenticado | Detalle del ayudante y asignaturas habilitadas | `200`, `404` |
+| `POST` | `/ayudantes` | `GESTOR`, `ADMIN` | Registra ayudante habilitado | `201`, `400`, `403`, `409` |
+| `PUT` | `/ayudantes/:id` | `GESTOR`, `ADMIN` | Actualiza perfil y asignaturas habilitadas | `200`, `400`, `403`, `404` |
+| `PATCH` | `/ayudantes/:id/estado` | `GESTOR`, `ADMIN` | Habilita/deshabilita ayudante | `200`, `400`, `403`, `404` |
+
+```json
+// POST /api/v1/grupo-4/ayudantes (Request)
+{
+  "usuario_id": 18,
+  "nombre_completo": "Carlos Morales",
+  "correo": "carlos.morales@epn.edu.ec",
+  "tipo": "Catedra",
+  "asignatura_ids": [1, 3]
+}
+```
+
+## Sesiones y Horarios (`/sesiones`) — `RF-07`, `RF-08`
+
+| Método | Ruta | Acceso | Descripción | Códigos |
+| :---: | :--- | :--- | :--- | :--- |
+| `GET` | `/sesiones` | Autenticado | Catálogo filtrado (`?asignatura_id=&fecha=&modalidad=&disponibles=true`) | `200`, `401` |
+| `GET` | `/sesiones/:id` | Autenticado | Detalle completo y `cupos_restantes` | `200`, `404` |
+| `POST` | `/sesiones` | `GESTOR`, `ADMIN` o `AYUDANTE_CATEDRA` | Crea sesión (valida `RN-04`: no cruce del ayudante) | `201`, `400`, `403`, `409` |
+| `PUT` | `/sesiones/:id` | `GESTOR`, `ADMIN` o `AYUDANTE_CATEDRA` | Edita horario/cupo (no menor a ocupados; valida `RN-04`) | `200`, `400`, `403`, `404`, `409` |
+| `DELETE` | `/sesiones/:id` | `GESTOR`, `ADMIN` | Cancela/elimina sesión | `200`, `403`, `404`, `409` |
+
+```json
+// POST /api/v1/grupo-4/sesiones (Request)
+{
+  "asignatura_id": 1,
+  "ayudante_id": 4,
+  "fecha": "2027-01-12",
+  "hora_inicio": "14:00",
+  "hora_fin": "16:00",
+  "modalidad": "Presencial",
+  "ubicacion_o_enlace": "Edificio FIS - Aula 204",
+  "cupo_maximo": 15
+}
+
+// 409 Conflict si hay cruce horario del ayudante (RN-04)
+{
+  "codigo": "CRUCE_HORARIO_AYUDANTE",
+  "error": "El ayudante ya tiene una sesión activa entre 13:00 y 15:00 el 2027-01-12."
+}
+```
+
+# Pilar 3: Inscripciones y Validaciones Automáticas (`RF-09` a `RF-14`)
+
+Las operaciones de escritura sobre inscripciones deben ejecutarse dentro de una **transacción SQL con bloqueo pesimista** (`SELECT ... FOR UPDATE` sobre `grupo4.sesiones`, `RNF-04`).
+
+| Método | Ruta | Acceso | Descripción | Códigos |
+| :---: | :--- | :--- | :--- | :--- |
+| `POST` | `/inscripciones` | `ESTUDIANTE` | Solicita inscripción (`estado: Pendiente`); valida `RN-03`, `RN-05`, `RN-06` | `201`, `400`, `403`, `404`, `409` |
+| `PATCH` | `/inscripciones/:id/estado` | `GESTOR`, `ADMIN` o `AYUDANTE_CATEDRA` | Aprueba (`Aprobada`) o rechaza (`Cancelada`) solicitud `Pendiente` (`RF-13`) | `200`, `400`, `403`, `404`, `409` |
+| `PATCH` | `/inscripciones/:id/cancelar` | `ESTUDIANTE` (dueño) | Cancela inscripción `Pendiente` o `Aprobada` y libera cupo (`RF-14`, `RN-02`) | `200`, `403`, `404`, `409` |
+
+```json
+// POST /api/v1/grupo-4/inscripciones (Request)
+{ "sesion_id": 12 }
+
+// 201 Created (Response)
+{
+  "data": {
+    "id": 77,
+    "sesion_id": 12,
+    "estudiante_id": 42,
+    "estado": "Pendiente",
+    "creado_en": "2026-12-29T18:30:00Z"
+  }
+}
+
+// Ejemplos 409 Conflict (RF-10, RF-11, RF-12)
+{ "codigo": "CRUCE_HORARIO", "error": "Ya tienes una inscripción activa que se solapa en ese horario." }
+{ "codigo": "INSCRIPCION_DUPLICADA", "error": "Ya existe una inscripción activa para esta sesión." }
+{ "codigo": "CUPO_LLENO", "error": "La sesión alcanzó su aforo máximo disponible." }
+```
+
+```json
+// PATCH /api/v1/grupo-4/inscripciones/77/estado (Request)
+{ "estado": "Aprobada", "motivo": "Cupo confirmado" }
+```
+
+# Pilar 4: Historial, Asistencia y Reporte Resumen (`RF-15` a `RF-18`)
+
+| Método | Ruta | Acceso | Descripción | Códigos |
+| :---: | :--- | :--- | :--- | :--- |
+| `GET` | `/inscripciones/mias` | `ESTUDIANTE` | Historial del estudiante autenticado (`?estado=`) (`RF-15`) | `200`, `401`, `403` |
+| `GET` | `/inscripciones/:id` | Dueño, `GESTOR`, `ADMIN` | Detalle de inscripción y asistencia | `200`, `403`, `404` |
+| `GET` | `/sesiones/:id/asistencia` | `GESTOR`, `ADMIN` o `AYUDANTE_CATEDRA` | Nómina de inscripciones `Aprobada` para asistencia (`RF-16`) | `200`, `403`, `404` |
+| `PUT` | `/sesiones/:id/asistencia` | `GESTOR`, `ADMIN` o `AYUDANTE_CATEDRA` | Registra `Presente`/`Ausente` y pasa a `Finalizada` (`RF-17`, `RN-07`) | `200`, `400`, `403`, `404`, `409` |
+| `GET` | `/reportes/resumen` | `GESTOR`, `ADMIN` | Reporte resumen (`?asignatura_id=&desde=&hasta=`) (`RF-18`) | `200`, `401`, `403` |
+
+```json
+// PUT /api/v1/grupo-4/sesiones/12/asistencia (Request)
+{
+  "registros": [
+    { "inscripcion_id": 77, "asistencia": "Presente" },
+    { "inscripcion_id": 78, "asistencia": "Ausente" }
+  ]
+}
+
+// GET /api/v1/grupo-4/reportes/resumen (200 OK)
+{
+  "data": {
+    "total_sesiones": 18,
+    "inscripciones_por_estado": {
+      "Pendiente": 5,
+      "Aprobada": 14,
+      "Finalizada": 42,
+      "Cancelada": 6
+    },
+    "porcentaje_ocupacion": 76.5,
+    "tasa_asistencia": 85.7
+  }
+}
+```
+
+# Matriz de Trazabilidad (`Endpoint` $\leftrightarrow$ `RF` / `RN` / `Rol`)
+
+| Endpoint Base | RF / RN | Rol / Permiso | Archivo de Rutas |
+| :--- | :--- | :--- | :--- |
+| `/api/v1/auth/*` (Hub) | `RF-01`..`RF-04` | Público / JWT | Hub central |
+| `/asignaturas/*` | `RF-05` | Lectura: JWT / Escritura: `GESTOR`, `ADMIN` | `asignaturas.routes.js` |
+| `/ayudantes/*` | `RF-06` | Lectura: JWT / Escritura: `GESTOR`, `ADMIN` | `ayudantes.routes.js` |
+| `/sesiones/*` | `RF-07`, `RF-08`, `RN-04` | Lectura: JWT / Escritura: `GESTOR`, `ADMIN`, `AYUDANTE_CATEDRA` | `sesiones.routes.js` |
+| `/inscripciones/*` | `RF-09`..`RF-15`, `RN-01`..`RN-06` | `ESTUDIANTE` / `GESTOR`, `ADMIN`, `AYUDANTE_CATEDRA` | `inscripciones.routes.js` |
+| `/sesiones/:id/asistencia` | `RF-16`, `RF-17`, `RN-07` | `GESTOR`, `ADMIN`, `AYUDANTE_CATEDRA` | `sesiones.routes.js` |
+| `/reportes/resumen` | `RF-18` | `GESTOR`, `ADMIN` | `reportes.routes.js` |
