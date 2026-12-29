@@ -1,0 +1,166 @@
+---
+title: "SGA-EPN: Especificación de Wireframes (Baja / Media Fidelidad)"
+subtitle: "Hito Semana 12 (Fase 2): Revisión de Avance (Parcial) — Ingeniería de Software I (ICCD512 - GR1CC)"
+author:
+  - "Reyes Sebastián (Diseñador UI/UX y Desarrollador Frontend — ROL-04)"
+institute: "Escuela Politécnica Nacional — Facultad de Ingeniería de Sistemas"
+date: "2026-12-20"
+lang: es
+format:
+  pdf:
+    documentclass: article
+    papersize: a4
+    geometry:
+      - top=1.5cm
+      - bottom=1.5cm
+      - left=1.5cm
+      - right=1.5cm
+    fontsize: 10pt
+    linestretch: 1.12
+    toc: true
+    toc-title: "Contenido"
+    number-sections: true
+    include-in-header:
+      text: |
+        \usepackage{enumitem}
+        \setlist{nosep, leftmargin=1.5em}
+        \usepackage{booktabs}
+        \usepackage{longtable}
+        \usepackage{graphicx}
+---
+
+# Introducción y Trazabilidad Documental
+
+Este documento especifica los **wireframes de baja/media fidelidad** correspondientes al **Issue `#19` (`FE-02`, Semana 12)** del proyecto **SGA-EPN: Sistema de Gestión de Ayudantías de Cátedra y Pares (Grupo 4)** para el rol **ROL-04 (Diseñador UI/UX y Desarrollador Frontend)**.
+
+Todos los bocetos se basan en el mapa de vistas actualizado en `frontend/sitemap-vistas.md` y se alinean con los **4 pilares técnicos del MVP** definidos en la guía del curso `ICCD512` y con el borrador de la **Especificación de Requerimientos de Software (`docs/semana-12/SRS_Grupo4.qmd`, Issue `#17`)**, *(nota: al momento de esta revisión el SRS aún se encuentra en proceso de aprobación por pares; cualquier ajuste posterior se reflejará en los mockups de Figma de Semana 13 — `#23`)*.
+
+1. **Pilar 1 — Gestión de Usuarios y Roles:** Registro de estudiantes, autenticación propia y control de acceso para `Usuario/Estudiante` y `Administrador/Gestor` (`RF-01` a `RF-04`).
+2. **Pilar 2 — Catálogos, Horarios y Cupos:** CRUD de asignaturas, ayudantes habilitados y sesiones/franjas horarias, además de la consulta filtrada (`RF-05` a `RF-08`).
+3. **Pilar 3 — Inscripciones y Validaciones Automáticas:** Solicitud/agendamiento, aprobación/rechazo, cancelación y validación automática de cruce de horarios, no duplicidad y aforo máximo (`RF-09` a `RF-14`, `RN-01` a `RN-06`).
+4. **Pilar 4 — Historial, Asistencia y Reportes:** Ciclo de vida oficial (`Pendiente`, `Aprobada`, `Finalizada`, `Cancelada`), registro de asistencia binaria (`Presente`/`Ausente`) y reporte resumen de uso (`RF-15` a `RF-18`, `RN-07`).
+
+> **Exclusiones respetadas (evitar *scope creep*, `RSK-ALC-01`):** No se incluyen pantallas ni controles para integración con SAE, Moodle o SSO/Directorio Activo EPN; gestión financiera, pagos o evaluación docente; chat, videollamadas o notificaciones por SMS/WhatsApp; ni aplicación móvil nativa (exclusivamente aplicación web responsiva).
+
+# Resumen de Vistas y Trazabilidad con el SRS (`#17`)
+
+| ID | Vista / Archivo | Perfil Principal | `RF` / `RN` / `CU` relacionados | Boceto Exportado |
+| :--- | :--- | :--- | :--- | :--- |
+| **WF-01** | `login.html` | Público (ambos roles) | `RF-02`, `RF-03`, `RNF-01`, `CU-02` | `wireframes/01-login.png` |
+| **WF-02** | `registro.html` | Público → `Usuario/Estudiante` | `RF-01`, `RF-04`, `RNF-01`, `CU-01` | `wireframes/02-registro.png` |
+| **WF-03** | `catalogo.html` | `Usuario/Estudiante` | `RF-08`, `RN-06`, `RNF-06`, `CU-05` | `wireframes/03-catalogo.png` |
+| **WF-04** | `detalle-ayudantia.html` | `Usuario/Estudiante` (consulta Gestor) | `RF-09`–`RF-12`, `RN-01`–`RN-06`, `RNF-04`, `CU-06` | `wireframes/04-detalle-ayudantia.png` |
+| **WF-05** | `historial-inscripciones.html` | `Usuario/Estudiante` | `RF-14`, `RF-15`, `RN-01`, `RN-02`, `CU-08`, `CU-09` | `wireframes/05-historial-inscripciones.png` |
+| **WF-06** | `detalle-inscripcion.html` | `Usuario/Estudiante` | `RF-14`, `RF-15`, `RN-01`, `RN-02`, `CU-08`, `CU-09` | `wireframes/06-detalle-inscripcion.png` |
+| **WF-07** | `gestion-ayudantias.html` | `Administrador/Gestor` | `RF-03`–`RF-07`, `RF-10`, `RF-13`, `RN-01`, `RN-04`, `RN-06`, `CU-03`, `CU-04`, `CU-07` | `wireframes/07-gestion-ayudantias.png` |
+| **WF-08** | `asistencia.html` | `Administrador/Gestor` | `RF-16`, `RF-17`, `RN-01`, `RN-07`, `CU-10` | `wireframes/08-asistencia.png` |
+| **WF-09** | `reportes.html` | `Administrador/Gestor` | `RF-18`, `CU-11` | `wireframes/09-reportes.png` |
+| **REF-01** | Referencia móvil y flujo | Ambos roles | `RNF-07`, navegación general | `wireframes/10-referencia-movil-y-flujo.png` |
+
+: Resumen de wireframes y trazabilidad con el borrador de SRS (`docs/semana-12/SRS_Grupo4.qmd`) {#tbl-resumen-wireframes tbl-colwidths="[10,24,20,26,20]"}
+
+# Especificación Detallada por Pantalla
+
+## WF-01 — Inicio de Sesión (`login.html`)
+
+![Wireframe WF-01 Inicio de Sesión](wireframes/01-login.png){width=94%}
+
+- **Objetivo:** Permitir el acceso seguro mediante credenciales propias del sistema y redirigir automáticamente según el rol autenticado (`RF-02`, `RF-03`, `CU-02`).
+- **Campos:** Correo electrónico (`*`), Contraseña (`*`, con opción `[Ver]`).
+- **Acciones principales:** `Ingresar al Sistema` (`POST /api/auth/login`), enlace `Regístrate aquí` → `registro.html`.
+- **Estados y validaciones:** Alerta clara ante credenciales inválidas (HTTP `401 Unauthorized`: *"Correo o contraseña incorrectos"*), validación de campos vacíos y formato de correo en cliente. Ante sesión expirada o acceso sin permiso (`401`/`403`), redirige a `login.html` o informa acceso denegado.
+- **Redirección:** `Usuario/Estudiante` → `catalogo.html`; `Administrador/Gestor` → `gestion-ayudantias.html`.
+
+## WF-02 — Registro de Estudiantes (`registro.html`)
+
+![Wireframe WF-02 Registro de Estudiantes](wireframes/02-registro.png){width=94%}
+
+- **Objetivo:** Habilitar el autorregistro de cuentas nuevas con rol fijo `Usuario/Estudiante` (`RF-01`, `RF-04`, `CU-01`).
+- **Campos mínimos del SRS (`RF-01`):** Nombre completo, correo electrónico (se recomienda dominio `@epn.edu.ec`) y contraseña (mín. 8 caracteres) con confirmación. *(En el boceto se incluyen además `Código único / Cédula` y `Carrera / Semestre` como campos opcionales sujetos a confirmación con el modelo SQL de `ROL-03` en `#18` y la versión aprobada del SRS).*
+- **Acciones principales:** `Crear Cuenta` (`POST /api/auth/register`), `Volver a Iniciar Sesión` → `login.html`.
+- **Estados y validaciones:** HTTP `400 Bad Request` ante formato inválido o contraseña menor a 8 caracteres; HTTP `409 Conflict` si el correo ya existe en BD (*"El correo ingresado ya se encuentra registrado"*). Las cuentas `Administrador/Gestor` no pueden autorregistrarse desde esta vista (`RF-04`).
+
+## WF-03 — Catálogo de Ayudantías y Horarios (`catalogo.html`)
+
+![Wireframe WF-03 Catálogo de Ayudantías](wireframes/03-catalogo.png){width=94%}
+
+- **Objetivo:** Centralizar la consulta filtrada de sesiones vigentes, modalidades, ayudantes y cupos restantes (`cupo_maximo - cupos_ocupados`) (`RF-08`, `CU-05`).
+- **Campos / filtros:** Búsqueda por asignatura o ayudante, fecha/día, modalidad (`Presencial` / `Virtual`), disponibilidad de cupos.
+- **Acciones principales:** `Filtrar`, `Ver detalle e inscribirse` → `detalle-ayudantia.html`, navegación superior (`Catálogo`, `Mis Inscripciones`, `Cerrar sesión`).
+- **Indicadores y estados:** Etiquetas `Disponible`, `Pocos cupos`, `Cupo lleno` (deshabilita el botón cuando `cupos_ocupados == cupo_maximo`) y `Ya inscrito / Cruce`. Incluye **estado vacío** cuando ningún resultado coincida con los filtros (`CU-05 FA-01`).
+
+## WF-04 — Detalle de Ayudantía y Validaciones (`detalle-ayudantia.html`)
+
+![Wireframe WF-04 Detalle de Ayudantía y Validaciones](wireframes/04-detalle-ayudantia.png){width=94%}
+
+- **Objetivo:** Mostrar la información completa de una sesión de ayudantía y gestionar la solicitud de inscripción comunicando con claridad las **3 validaciones automáticas del Pilar 3** (`RF-09` a `RF-12`, `RN-01` a `RN-06`, `CU-06`).
+- **Datos mostrados:** Asignatura, tipo (`Cátedra` o `Par`), ayudante responsable, fecha y franja horaria, modalidad (`Presencial`/`Virtual`), aula o enlace, barra de ocupación y cupos disponibles vs. aforo máximo.
+- **Acciones principales:** `Confirmar Inscripción` (`POST /api/inscripciones`, solo `Usuario/Estudiante`), `Ver mis inscripciones`, `← Volver al Catálogo`. En perfil `Administrador/Gestor` opera en modo solo consulta.
+- **Estados de respuesta (alineados con el SRS y `RSK-TEC-02` / `RSK-NEG-01` / `RSK-NEG-02`):**
+  1. **Éxito (HTTP `201 Created`):** confirmación de solicitud en estado inicial `Pendiente`, reservando un cupo (`RN-01`, `RN-02`), con acceso al historial.
+  2. **Cruce de horarios (HTTP `409 Conflict` — `RF-10`, `RN-03`):** alerta indicando la sesión en conflicto y el solapamiento `[inicio_A < fin_B AND inicio_B < fin_A]`. Las sesiones contiguas (`fin_A == inicio_B`) sí se permiten.
+  3. **Inscripción duplicada (HTTP `409 Conflict` — `RF-11`, `RN-05`):** alerta informando que el estudiante ya posee una inscripción activa (`Pendiente` o `Aprobada`) en la misma sesión.
+  4. **Cupo / aforo máximo lleno (HTTP `409 Conflict` — `RF-12`, `RN-06`):** alerta de capacidad alcanzada y botón deshabilitado (validado transaccionalmente con `SELECT ... FOR UPDATE` en PostgreSQL 18).
+
+## WF-05 — Historial de Inscripciones (`historial-inscripciones.html`)
+
+![Wireframe WF-05 Historial de Inscripciones](wireframes/05-historial-inscripciones.png){width=94%}
+
+- **Objetivo:** Permitir al estudiante consultar su historial ordenado por fecha descendente, su estado oficial y su asistencia registrada (`RF-15`, `CU-09`).
+- **Filtros y resumen:** Pestañas por estado (`Todas`, `Pendiente`, `Aprobada`, `Finalizada`, `Cancelada`) y tarjetas de conteo rápido.
+- **Columnas de tabla:** Asignatura / Ayudante, Horario y Modalidad, Estado Oficial, Asistencia (`Presente`, `Ausente`, `—`, `N/A`), Acciones.
+- **Acciones y estados vacíos:** `Ver detalle` → `detalle-inscripcion.html`; `Cancelar` (visible únicamente en estados activos `Pendiente` y `Aprobada`, `RF-14`, `RN-02`). Si el estudiante aún no tiene inscripciones, mostrar estado vacío con enlace directo a `catalogo.html` (`CU-09 FA-01`).
+
+## WF-06 — Detalle de Inscripción (`detalle-inscripcion.html`)
+
+![Wireframe WF-06 Detalle de Inscripción](wireframes/06-detalle-inscripcion.png){width=94%}
+
+- **Objetivo:** Consultar el detalle completo de una inscripción y confirmar su cancelación cuando el estado lo permita (`RF-14`, `RF-15`, `RN-01`, `RN-02`, `CU-08`).
+- **Datos mostrados:** Código de solicitud, asignatura, ayudante, horario, modalidad/aula o enlace, fecha de inscripción, estado actual, asistencia registrada y línea de tiempo (`Pendiente` → `Aprobada` → `Finalizada`, o transición a `Cancelada`).
+- **Acciones principales:** `Cancelar Inscripción` (abre modal de confirmación con motivo opcional) y `Volver al Historial`.
+- **Reglas de negocio en UI (`RN-01`, `RN-02`):** Solo se habilita cancelar si el estado es `Pendiente` o `Aprobada` antes de ejecutarse la sesión. Los estados `Finalizada` y `Cancelada` son terminales (si se intenta cancelar por API en un estado terminal, retorna HTTP `409 Conflict`). Al cancelar, el cupo se libera de inmediato.
+
+## WF-07 — Panel de Gestión de Ayudantías (`gestion-ayudantias.html`)
+
+![Wireframe WF-07 Panel de Gestión](wireframes/07-gestion-ayudantias.png){width=94%}
+
+- **Objetivo:** Proveer al perfil `Administrador/Gestor` la administración de catálogos, franjas horarias, cupos y aprobación/rechazo de solicitudes (`RF-04` a `RF-07`, `RF-10`, `RF-13`, `CU-03`, `CU-04`, `CU-07`).
+- **Pestañas del panel:** `Sesiones y Cupos`, `Asignaturas (CRUD)`, `Ayudantes (CRUD)`, `Solicitudes / Estados` (aprobar `Pendiente -> Aprobada` o rechazar `Pendiente -> Cancelada` mediante `PATCH /api/inscripciones/:id/estado`).
+- **Campos del formulario (Crear / Editar Sesión):** Asignatura (`*`), Ayudante asignado (`*`), Fecha (`*`), Cupo máximo (`*`, `>= 1`), Hora inicio (`*`), Hora fin (`*`, mayor a `hora_inicio`), Modalidad (`Presencial` / `Virtual`) y Aula o enlace (`*`).
+- **Validaciones clave del SRS:**
+  - **Cruce horario del ayudante (HTTP `409 Conflict` — `RF-10`, `RN-04`):** bloquea el guardado si el ayudante tiene otra sesión solapada en la misma fecha.
+  - **Reducción inválida de cupo (HTTP `400 Bad Request` — `RF-07`, `CU-04 FA-02`):** al editar, `cupo_maximo` no puede ser menor al número de inscripciones activas.
+  - **Unicidad / desactivación lógica (`CU-03`):** HTTP `409` ante código/correo duplicado; no eliminar físicamente asignaturas o ayudantes con sesiones futuras e inscripciones activas.
+
+## WF-08 — Registro de Asistencia (`asistencia.html`)
+
+![Wireframe WF-08 Registro de Asistencia](wireframes/08-asistencia.png){width=94%}
+
+- **Objetivo:** Registrar la asistencia binaria (`Presente` / `Ausente`) de los estudiantes en una sesión ejecutada (`RF-16`, `RF-17`, `RN-07`, `CU-10`).
+- **Controles superiores:** Selector de sesión, fecha de ejecución y resumen rápido (`Inscritos`, `Presentes`, `Ausentes`).
+- **Columnas de tabla:** Estudiante, Correo electrónico, Estado de inscripción, Asistencia (`Presente` / `Ausente`), Observación opcional.
+- **Acciones principales:** `Guardar Asistencia`, `Marcar todos Presentes`.
+- **Nota de alineación con borrador SRS (`RN-07`, `RF-17`, `CU-10`):** El boceto incluye una fila ilustrativa en estado `Pendiente`; sin embargo, según el borrador del SRS, la tabla de asistencia debe **listar únicamente inscripciones en estado `Aprobada`**. Al guardar la asistencia, cada inscripción evaluada transiciona automáticamente de `Aprobada` → `Finalizada`. Si no existen estudiantes aprobados en la sesión, se debe mostrar estado vacío informativo (`CU-10 FA-01`). Este ajuste visual se aplicará al construir el prototipo en Figma (Semana 13, `#23`).
+
+## WF-09 — Reporte Resumen de Uso (`reportes.html`)
+
+![Wireframe WF-09 Reporte Resumen](wireframes/09-reportes.png){width=94%}
+
+- **Objetivo:** Generar el reporte consolidado básico de uso y asistencia del MVP (`RF-18`, `CU-11`).
+- **Filtros:** Asignatura (`Todas` o específica), rango de fechas (`Desde` / `Hasta`), `Aplicar filtro`, `Imprimir`.
+- **Indicadores clave:** Total de sesiones dictadas/programadas, total de inscripciones (desglosadas por asignatura en gráfico de barras) y tasa global de asistencia (`Presentes / Total evaluados`).
+- **Nota de alineación con borrador SRS (`RF-18`, `CU-11`):** Para la versión en Figma (Semana 13, `#23`) y la implementación final se contempla incorporar también la **distribución de inscripciones por estado** (`Pendiente`, `Aprobada`, `Finalizada`, `Cancelada`) y el **porcentaje de ocupación de cupos**. Si el período no tiene registros, los contadores muestran `0` y la tasa de asistencia muestra `N/A` para evitar divisiones por cero (`CU-11 FA-01`).
+
+# Referencia Móvil Responsiva y Flujo de Navegación
+
+![Referencia Móvil Responsiva y Flujo General](wireframes/10-referencia-movil-y-flujo.png){width=94%}
+
+- **Criterio responsivo (`RNF-07`):** El diseño base en `frontend/styles/main.css` parte de un corte móvil (`<= 600px`) donde la barra superior colapsa en menú `[≡]`, las tarjetas pasan a una sola columna y las tablas permiten scroll horizontal. Conforme al borrador del SRS (`RNF-07`), en Semana 13–14 se validarán explícitamente los tres anchos objetivo: escritorio (`>= 1024px`), tableta (`768px`) y móvil (`360px`).
+- **Observación de trazabilidad entre ramas:** Una vez aprobado el SRS (`#17`), se recomienda actualizar en `docs/semana-12/SRS_Grupo4.qmd` las referencias que aún apuntan al nombre anterior `frontend/sistemap-vistass.md` hacia `frontend/sitemap-vistas.md`.
+- **Continuidad hacia Semana 13 (`#23`):** Estos wireframes validados servirán como base directa para construir los mockups de alta fidelidad y el prototipo navegable interactivo en **Figma**, aplicando la paleta institucional EPN/FIS (`#003366`, `#005b96`, `#c87d00`, `#f4f7fb`).
+
+# Uso Declarado de Inteligencia Artificial
+
+- **Herramienta utilizada:** Antigravity (Gemini Helium).
+- **Propósito del uso:** Apoyo en la generación de bocetos PNG de baja/media fidelidad en formato wireframe, en la conversión de esta especificación a formato Quarto (`.qmd`) alineado a la convención documental del repositorio, y en la revisión cruzada frente al borrador `docs/semana-12/SRS_Grupo4.qmd` (Issue `#17`).
+- **Revisión y validación:** Las pantallas, campos, alertas de validación, estados oficiales, notas de alineación con el SRS y exclusiones del alcance son revisados y validados por `ROL-04` (Sebastián Reyes) antes de su actualización en el Pull Request hacia `develop` (`#19`), sujetos a aprobación por pares del equipo.

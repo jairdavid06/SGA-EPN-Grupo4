@@ -9,7 +9,7 @@ Estructura, documentación visual y base técnica del frontend para el proyecto 
 ## Estructura de Carpetas
 - `README.md`: guía del frontend, documentación visual y ejecución local.
 - `sitemap-vistas.md`: mapa de vistas, actores/perfiles MVP, validaciones y flujo de navegación.
-- `docs/wireframes.md`: especificación descriptiva de cada wireframe de baja/media fidelidad (Semana 12 — `#19`).
+- `docs/wireframes.qmd`: especificación descriptiva en Quarto de cada wireframe de baja/media fidelidad (Semana 12 — `#19`), alineada al borrador del SRS (`#17`).
 - `docs/wireframes/`: bocetos PNG exportados por vista para los perfiles `Usuario/Estudiante` y `Administrador/Gestor`.
 - `index.html`: página base inicial.
 - `styles/main.css`: estilos y variables visuales base (paleta EPN/FIS y diseño responsivo).
